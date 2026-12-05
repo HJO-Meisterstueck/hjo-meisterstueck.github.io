@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1a18">
+<title>Holzkauf Nussbaum – Rechner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b1a18'/%3E%3Cpath d='M8 22h48v20H8z' fill='%23a98a68'/%3E%3Cpath d='M8 28h48M8 36h48' stroke='%231b1a18' stroke-width='2'/%3E%3C/svg%3E">
+<script>/* Hell/Dunkel wie die Stücklisten-App (gleicher Schlüssel stkThema, Vorgabe dunkel) */
+try{document.documentElement.setAttribute('data-theme',localStorage.getItem('stkThema')||'dark')}catch(e){}</script>
+<style>
+/* Farben und Schrift wie die Stücklisten-App (app.py, Gestaltung Nussbaum) */
+:root{--bg:#f1efec;--pan:#fff;--fl:#f8f7f5;--li:#e2ded8;--t:#2b2a28;--mu:#6b665f;--eiche:#a98a68;--b:#8d6e4e;--gut:#3f6d54;--mit:#86652f;--rot:#a3402f;
+--sp:#e9dcc9;--kn:#9a948c;--st:#a98a68;--frei:#fff;--strich:#75706a;color-scheme:light}
+:root[data-theme="dark"]{--bg:#131211;--pan:#1b1a18;--fl:#232120;--li:#312e2b;--t:#e2ddd6;--mu:#979088;--eiche:#a98a68;--b:#bb9c7b;--gut:#86bb9f;--mit:#cda765;--rot:#e58f7f;
+--sp:#3d352b;--kn:#575049;--st:#a98a68;--frei:#232120;--strich:#979088;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.45 "Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--t);background:var(--bg);
+padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--pan);z-index:60;pointer-events:none}
+header{background:var(--pan);border-bottom:1px solid var(--li);padding:10px 14px 10px}
+header .innen{max-width:760px;margin:auto}
+header h1{font-family:"Segoe UI Light","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-weight:300;font-size:19px;letter-spacing:.14em;text-transform:uppercase;margin:8px 0 2px}
+header .klein{font-size:13px;color:var(--mu)}
+.zurueck{display:block;width:100%;text-align:left;font:inherit;font-weight:600;padding:10px 14px;border-radius:8px;border:1px solid var(--li);background:var(--pan);color:var(--t);cursor:pointer;min-height:44px}
+#speicher{font-size:13px;margin-top:2px;color:var(--mu)}
+#speicher.fehler{background:var(--rot);color:#fff;padding:4px 8px;border-radius:6px;font-weight:600}
+main{padding:12px 14px;max-width:760px;margin:0 auto}
+section{display:none}section.an{display:block}
+h2{font-family:"Segoe UI Light","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-weight:300;font-size:24px;margin:6px 0 10px}
+h3{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--eiche);font-weight:600;margin:22px 0 8px}
+p{margin:6px 0}
+b,strong{font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--pan);border-top:1px solid var(--li);display:flex;z-index:6;
+padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:none;padding:8px 2px 4px;font:inherit;font-size:12px;color:var(--mu);min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button .sym{font-size:21px;line-height:1}
+nav button.an{color:var(--t);font-weight:700}
+nav button.an .sym{color:var(--eiche)}
+button.knopf{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:3px;border:1px solid var(--li);background:var(--pan);color:var(--t);cursor:pointer}
+button.knopf.voll{background:var(--t);border-color:var(--t);color:var(--bg)}
+button.knopf.klein{font-size:15px;padding:6px 12px}
+button.knopf.weg{border-color:var(--rot);color:var(--rot)}
+.reihe{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.karte{border:1px solid transparent;border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--fl)}
+.karte.offen{border-color:var(--eiche)}
+.kopf{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.kopf b{font-size:18px}
+.felder{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:8px}
+.feld label{display:block;font-size:14px;color:var(--mu);font-weight:600}
+.feld input,.feld textarea{width:100%;font:inherit;font-size:17px;padding:9px 10px;border:1px solid var(--strich);border-radius:6px;min-height:44px;background:var(--pan);color:var(--t)}
+.feld input:focus,.feld textarea:focus{outline:2px solid var(--eiche);outline-offset:1px}
+.feld .h{font-size:12.5px;color:var(--mu);line-height:1.25;margin-top:2px}
+.feld.breit{grid-column:1/-1}
+.ampel{border-radius:6px;padding:12px 14px;margin:8px 0;background:var(--pan);border:1px solid var(--li);border-left-width:5px}
+.ampel .gross{font-size:19px;display:block;font-weight:700}
+.ampel.gruen{border-left-color:var(--gut)}.ampel.gruen .gross{color:var(--gut)}
+.ampel.gelb{border-left-color:var(--mit)}.ampel.gelb .gross{color:var(--mit)}
+.ampel.rot{border-left-color:var(--rot)}.ampel.rot .gross{color:var(--rot)}
+.ampel.grau{border-left-color:var(--mu)}.ampel.grau .gross{color:var(--mu)}
+.ampel .norm{font-weight:400;color:var(--t);font-size:16px}
+.ampel ul{margin:6px 0 0;padding-left:20px}
+.info{background:var(--pan);border:1px solid var(--li);border-left:4px solid var(--eiche);padding:8px 10px;border-radius:6px;margin:8px 0;font-size:15.5px}
+.warn{background:var(--pan);border:1px solid var(--li);border-left:4px solid var(--mit);padding:8px 10px;border-radius:6px;margin:8px 0;font-size:15.5px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--li);padding:5px 4px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mu);font-weight:600}
+td.z,th.z{text-align:right;white-space:nowrap}
+tr.annahme td{background:color-mix(in srgb,var(--mit) 16%,transparent)}
+.tab-scroll{overflow-x:auto}
+.mini{font-size:13.5px;color:var(--mu)}
+.leer{color:var(--mu);text-align:center;padding:24px 8px;border:1px dashed var(--strich);border-radius:10px}
+svg.bohle{width:100%;height:auto;display:block;margin:6px 0}
+svg.bohle .sp{fill:var(--sp);stroke:var(--strich);stroke-width:1.5}
+svg.bohle .kn{fill:var(--kn)}
+svg.bohle .fr{fill:var(--frei);stroke:var(--strich);stroke-width:.8}
+svg.bohle .st{fill:var(--st);stroke:var(--bg);stroke-width:1}
+svg.bohle text{fill:#1b1a18;font-weight:700}
+.legende{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.legende i{display:inline-block;width:14px;height:10px;margin-right:4px;vertical-align:middle;border:1px solid var(--strich)}
+.dreht{color:var(--mit);font-weight:600}
+.claudebox{margin:12px 0;padding:12px 14px;border-radius:6px;background:var(--pan);border:1px solid var(--li);border-left:5px solid var(--eiche)}
+.claudebox textarea{width:100%;min-height:160px;font:13px/1.35 ui-monospace,Consolas,monospace;margin-top:8px;padding:8px;border:1px solid var(--strich);border-radius:6px;background:var(--fl);color:var(--t)}
+#undo{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--t);color:var(--bg);border-radius:10px;padding:10px 12px;display:none;align-items:center;justify-content:space-between;z-index:9}
+#undo button{background:var(--bg);color:var(--t);border:0;border-radius:6px;min-height:44px;padding:6px 14px;font-weight:700;font-size:16px}
+.pill{display:inline-block;font-size:13px;border:1px solid var(--li);border-radius:3px;padding:1px 8px;color:var(--mu);margin-left:4px}
+@media (min-width:600px){.felder{grid-template-columns:1fr 1fr 1fr}}
+@media print{nav,#undo,button{display:none!important}section{display:block!important;page-break-before:always}}
+.artwahl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.artwahl button{flex:1 1 30%;min-height:44px;font:inherit;font-size:15px;border:1px solid var(--strich);border-radius:6px;background:var(--pan);color:var(--t);cursor:pointer}
+.artwahl button.an{background:var(--eiche);border-color:var(--eiche);color:#1b1a18;font-weight:700}
+.schritte{margin:6px 0;padding-left:22px}.schritte li{margin:6px 0}.schritte ul{margin:4px 0;padding-left:18px}
+.haken{list-style:none;padding:0;margin:6px 0}.haken li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--li)}
+.haken input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--gut)}
+.haken li.ok>span{text-decoration:line-through;color:var(--mu)}
+.enden{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mu);margin-top:-4px}
+.nr{display:inline-block;min-width:24px;height:22px;border-radius:11px;background:var(--st);color:#1b1a18;font-weight:700;text-align:center;font-size:13px;line-height:22px;padding:0 5px}
+body.druckplan main section:not(#s-zuschnitt){display:none!important}body.druckplan #s-zuschnitt{display:block!important}
+@media print{body{padding:0}header .zurueck,#speicher,.nichtdruck{display:none!important}body.druckplan #s-zuschnitt{page-break-before:auto!important}.plankarte{break-inside:avoid-page}svg.bohle text{fill:#000}}
+</style>
+</head>
+<body>
+<header><div class="innen">
+  <button class="zurueck" id="zurueck">‹ Zurück zur Stückliste</button>
+  <h1>Holzkauf Nussbaum</h1>
+  <div class="klein">Liste der App vom 05.12.2026 15:52, gebaut 05.12.2026 15:53</div>
+  <div id="speicher">–</div>
+</div></header>
+<main>
+
+<section id="s-bohlen" class="an">
+  <h2>Bohlen</h2>
+  <div id="kurz"></div>
+  <div id="bohlen-liste"></div>
+  <div class="reihe" style="margin:12px 0 20px">
+    <button class="knopf voll" id="neu-bohle">＋ Bohle eingeben</button>
+  </div>
+  <div class="info"><b>So misst du:</b> Stell dich an ein Ende der Bohle, das ist „vorn“ (mit Kreide V anschreiben). Links und rechts gelten von dort aus gesehen. Brettart antippen. Dicke an der dünnsten Stelle. Breite vorn und hinten, jeweils mit Splint (ist sie gleich, hinten leer lassen). Splint links und rechts getrennt; er läuft parallel zur Kante mit. Muss ein Kernstreifen raus (bei jeder Brettart möglich), seine Breite eintragen, sonst 0. Endrisse an beiden Enden messen. Alles in mm.</div>
+</section>
+
+<section id="s-furnier">
+  <h2>Furnier</h2>
+  <div id="furnier-kurz"></div>
+  <div id="pakete-liste"></div>
+  <div class="reihe" style="margin:12px 0 20px">
+    <button class="knopf voll" id="neu-paket">＋ Furnierpaket eingeben</button>
+  </div>
+  <div class="info"><b>So misst du:</b> Blattlänge. Nutzbare Breite ohne Splint, vorn und hinten (ist sie gleich, hinten leer lassen). Wie viele Blätter das Paket hat. Dicke mit dem Messschieber an mehreren Blättern.</div>
+</section>
+
+<section id="s-ergebnis">
+  <h2>Ergebnis</h2>
+  <div id="ergebnis"></div>
+</section>
+
+<section id="s-zuschnitt">
+  <h2>Zuschnitt</h2>
+  <div id="zuschnitt"></div>
+</section>
+
+<section id="s-bedarf">
+  <h2>Bedarf</h2>
+  <div id="bedarf"></div>
+</section>
+
+<section id="s-mehr">
+  <h2>Mehr</h2>
+  <h3>Für Claude</h3>
+  <div class="claudebox" id="claude-mehr"></div>
+  <h3>Ansicht</h3>
+  <div class="reihe"><button class="knopf" id="thema">Hell</button><span class="mini">gilt auch für die Stückliste</span></div>
+  <h3>Einstellungen</h3>
+  <div class="felder" id="einst"></div>
+  <h3>Sicherung</h3>
+  <p class="mini">Deine Eingaben bleiben auf diesem Gerät. Zur Sicherheit kannst du sie als Datei sichern und später wieder laden.</p>
+  <div class="reihe">
+    <button class="knopf" id="export">Sicherung speichern</button>
+    <button class="knopf" id="import-k">Sicherung laden</button>
+    <input type="file" id="import" accept=".json,application/json" hidden>
+  </div>
+  <p class="mini" id="persist"></p>
+  <h3>Alles neu</h3>
+  <div class="reihe"><button class="knopf weg" id="alles-weg">Alle Bohlen und Pakete löschen</button></div>
+  <h3>Hilfe</h3>
+  <div id="hilfe"></div>
+</section>
+
+</main>
+<div id="undo"><span id="undo-text"></span><button id="undo-k">Rückgängig</button></div>
+<nav>
+  <button data-s="bohlen" class="an"><span class="sym">▤</span>Bohlen</button>
+  <button data-s="furnier"><span class="sym">≋</span>Furnier</button>
+  <button data-s="ergebnis"><span class="sym">✓</span>Ergebnis</button>
+  <button data-s="zuschnitt"><span class="sym">✂︎</span>Zuschnitt</button>
+  <button data-s="bedarf"><span class="sym">☰</span>Bedarf</button>
+  <button data-s="mehr"><span class="sym">⋯</span>Mehr</button>
+</nav>
+
+<script>
+// Verteilt Rohstücke auf gemessene Bohlen und Furnierstreifen auf Furnierblätter.
+// Wird vom Generator in Holzkauf_Rechner.html eingesetzt und von test_packen.js mit Node geprüft.
+// Alle Maße in mm. Keine Abhängigkeiten.
+// Fassung 2 (02.12.2026): Fehlerstelle mit Lage teilt die Bohle; zwei Strategien, die bessere zählt;
+// jedes Stück bekommt feste Koordinaten (x längs ab Bohlenanfang, y quer).
+// Fassung 3 (03.12.2026, Henrik: „ja das möchte ich“): abholzige Bohlen und Furnierblätter (Breite vorn b, hinten b2),
+// der Splint läuft parallel zur schrägen Kante; Brettart herz/mittel/seite (nur Kennzeichnung: Henrik 03.12., „auch beim Mittelbrett
+// und Seitenbrett muss ich meist den Kern rausschneiden“, darum zählt der Kernstreifen bei jeder Brettart);
+// tiefere Suche (extra) für den Zuschnittplan. Gleich breite Bohlen rechnen genau wie Fassung 2.
+
+const EPS = 1e-9;
+const leer = v => v === undefined || v === null || v === '';
+
+/* Lage der Bohle: x längs ab dem vorderen Ende, y quer.
+   Die Bohlenachse ist gerade; abholzig heißt, beide Kanten laufen gleichmäßig schräg zur Achse (Breite vorn b, hinten b2).
+   y = 0 ist die linke Kante an der breitesten Stelle; yL(x) / yR(x) = linke / rechte Kante an der Stelle x.
+   Der Kern (Markröhre) liegt parallel zur Achse; kernMitte wird am vorderen Ende ab der linken Kante gemessen. */
+function bohleGeo(bo, kerf) {
+  const pos = v => Math.max(0, v || 0);
+  const Lg = pos(bo.l), bV = pos(bo.b), bH = leer(bo.b2) ? bV : pos(bo.b2);
+  const Bmax = Math.max(bV, bH);
+  const breite = x => Lg > 0 ? bV + (bH - bV) * x / Lg : bV;
+  const yL = x => (Bmax - breite(x)) / 2, yR = x => (Bmax + breite(x)) / 2;
+  const mindest = pos(kerf);   // Kern und Fehler mitten in der Bohle mindestens so breit wie ein Sägeschnitt (Endprüfung 02.12.)
+  const k = pos(bo.kern) > 0 ? Math.max(pos(bo.kern), mindest) : 0;
+  const kc = yL(0) + (leer(bo.kernMitte) ? bV / 2 : bo.kernMitte);
+  return { Lg, bV, bH, Bmax, breite, yL, yR, k, kc, sL: pos(bo.splintL), sR: pos(bo.splintR), mindest };
+}
+
+/* Nutzbare Bereiche einer Bohle (Bohle oder Furnierblatt).
+   Bohle: {l, b, b2, d, art, splintL, splintR, kern, kernMitte, endeVorn, endeHinten, fehlerLaenge, fehlerAb}
+   b = Breite vorn, b2 = Breite hinten (leer = gleich breit). kern = Breite des Streifens um die Markröhre (nur Herzbrett).
+   fehlerAb = Abstand der Fehlerstelle vom vorderen Ende; leer = Fehler am hinteren Ende (nur Länge abziehen).
+   Jeder Bereich: x..x+l längs, unten lo (loA vorn, loE hinten), oben hi (hiA, hiE), dazwischen gerade.
+   b = größte Breite, y = kleinstes lo (für gleich breite Bohlen genau das alte Rechteck). */
+function nutzStreifen(bo, kerf) {
+  const g = bohleGeo(bo, kerf);
+  const pos = v => Math.max(0, v || 0);
+  const x0 = pos(bo.endeVorn), x1 = g.Lg - pos(bo.endeHinten);
+  const fl = pos(bo.fehlerLaenge);
+  let abschnitte;
+  if (fl > 0 && !leer(bo.fehlerAb)) {
+    const fa = pos(bo.fehlerAb), fe = fa + Math.max(fl, g.mindest);
+    abschnitte = [[x0, Math.min(fa, x1)], [Math.max(fe, x0), x1]];
+  } else abschnitte = [[x0, x1 - fl]];
+  abschnitte = abschnitte.filter(a => a[1] - a[0] > 0);
+  // Querteile: Splint als gleich breiter Streifen an der (schrägen) Kante
+  const lo0 = x => g.yL(x) + g.sL, hi0 = x => g.yR(x) - g.sR;
+  let quer;
+  if (g.k <= 0) quer = [[lo0, hi0]];
+  else {
+    const ku = g.kc - g.k / 2, ko = g.kc + g.k / 2;
+    quer = [[lo0, x => Math.min(ku, hi0(x))], [x => Math.max(ko, lo0(x)), hi0]];
+  }
+  const s = [];
+  for (const [lo, hi] of quer) for (const [a, e] of abschnitte) {
+    const loA = lo(a), loE = lo(e), hiA = hi(a), hiE = hi(e);
+    const bA = hiA - loA, bE = hiE - loE;
+    if (Math.max(bA, bE) <= 0) continue;
+    s.push({ l: e - a, b: Math.max(bA, bE), d: bo.d, x: a, y: Math.min(loA, loE), loA, loE, hiA, hiE });
+  }
+  return s;
+}
+
+const linie = (s, A, E, x) => s.l > 0 ? A + (E - A) * (x - s.x) / s.l : A;
+const loBei = (s, x) => linie(s, s.loA, s.loE, x);
+const hiBei = (s, x) => linie(s, s.hiA, s.hiE, x);
+// Teil von iv, in dem f(x) <= 0 ist (f gerade: fA am Anfang, fE am Ende des Bereichs s)
+function schneide(iv, s, fA, fE) {
+  if (!iv) return null;
+  const okA = fA <= EPS, okE = fE <= EPS;
+  if (okA && okE) return iv;
+  if (!okA && !okE) return null;
+  let [a, e] = iv;
+  const xr = s.x + s.l * fA / (fA - fE);
+  if (okA) e = Math.min(e, xr); else a = Math.max(a, xr);
+  return e - a > EPS ? [a, e] : null;
+}
+// Längenbereich, in dem eine Bahn von ya bis yb ganz im nutzbaren Holz liegt (null = nirgends)
+function frei(s, ya, yb) {
+  let iv = [s.x, s.x + s.l];
+  iv = schneide(iv, s, s.loA - ya, s.loE - ya);
+  iv = schneide(iv, s, yb - s.hiA, yb - s.hiE);
+  return iv;
+}
+
+/* Strategie A „Bahnen“: Längsbahnen parallel zur Achse, Stücke hintereinander.
+   ab = false: Bahnen von der unteren Grenze nach oben, ab = true: von der oberen nach unten
+   (bei abholzigen Bohlen beginnt man an der geraden Seite, z. B. am Kernstreifen). Abholzig wird jede Bahn so lang, wie das Holz reicht. */
+function legeBahnenR(s, p, kerf, ab) {
+  for (const ba of s.bahnen) {
+    const start = ba.ende + kerf;
+    if (p.b <= ba.b + EPS && start + p.l <= ba.xb + EPS) { p.x = start; p.y = ba.y; ba.ende = start + p.l; ba.teile.push(p); return true; }
+  }
+  const belegt = s.bahnen.reduce((a, ba) => a + ba.b + kerf, 0);
+  const y = ab ? Math.min(s.hiA, s.hiE) - belegt - p.b : Math.max(s.loA, s.loE) + belegt;
+  const iv = frei(s, y, y + p.b);
+  if (iv && iv[1] - iv[0] + EPS >= p.l) {
+    const ba = { b: p.b, y, xa: iv[0], xb: iv[1], ende: iv[0] + p.l, teile: [p] };
+    s.bahnen.push(ba); p.x = iv[0]; p.y = y; return true;
+  }
+  return false;
+}
+const legeBahnen = (s, p, kerf) => legeBahnenR(s, p, kerf, false);
+
+/* Strategie B „Abschnitte“: Streifen erst quer kappen (Abschnitt so lang wie sein erstes Stück),
+   im Abschnitt Längsbahnen, in der Bahn Stücke hintereinander bis zur Abschnittslänge.
+   Abholzig: Abschnitte vom breiteren Ende her, jeder Abschnitt so breit wie an seiner schmalsten Stelle. */
+function legeAbschnitte(s, p, kerf) {
+  for (const ab of s.abschnitte) {
+    if (p.l > ab.l + EPS) continue;
+    for (const ba of ab.bahnen) {
+      const neu = ba.lang + kerf + p.l;
+      if (p.b <= ba.b + EPS && neu <= ab.l + EPS) { p.x = ab.x + ba.lang + kerf; p.y = ba.y; ba.lang = neu; ba.teile.push(p); return true; }
+    }
+    const belegt = ab.bahnen.reduce((a, ba) => a + ba.b + kerf, 0);
+    if (belegt + p.b <= ab.hi - ab.lo + EPS) { const ba = { b: p.b, y: ab.lo + belegt, lang: p.l, teile: [p] }; ab.bahnen.push(ba); p.x = ab.x; p.y = ba.y; return true; }
+  }
+  const ende = s.abschnitte.reduce((a, ab) => a + ab.l + kerf, 0);
+  if (ende + p.l > s.l + EPS) return false;
+  const vonHinten = (s.hiE - s.loE) > (s.hiA - s.loA) + EPS;
+  const xa = vonHinten ? s.x + s.l - ende - p.l : s.x + ende, xb = xa + p.l;
+  const lo = Math.max(loBei(s, xa), loBei(s, xb)), hi = Math.min(hiBei(s, xa), hiBei(s, xb));
+  if (p.b > hi - lo + EPS) return false;
+  const ab = { x: xa, l: p.l, lo, hi, bahnen: [] }; s.abschnitte.push(ab);
+  const ba = { b: p.b, y: lo, lang: p.l, teile: [p] }; ab.bahnen.push(ba); p.x = xa; p.y = lo; return true;
+}
+
+// Reihenfolgen, in denen die Stücke gelegt werden (02.12.: mehrere probieren, die beste gilt).
+// Die erste („dick zuerst“) ist die bisherige und bleibt bei Gleichstand.
+const ORDNUNGEN = [
+  (a, b) => (b.d - a.d) || (b.l - a.l) || (b.b - a.b),                   // dick zuerst, dann lang
+  (a, b) => (b.l * b.b * b.d - a.l * a.b * a.d) || (b.d - a.d),          // großes Volumen zuerst
+  (a, b) => (b.l * b.b - a.l * a.b) || (b.d - a.d),                      // große Fläche zuerst
+  (a, b) => (b.b - a.b) || (b.l - a.l) || (b.d - a.d),                   // breit zuerst
+  (a, b) => (b.l - a.l) || (b.b - a.b) || (b.d - a.d),                   // lang zuerst
+];
+// Tiefere Suche (Zuschnittplan, 03.12.): „großes Volumen zuerst“ mit festem Zufall je Stück.
+// Fest heißt: gleiche Eingaben ergeben auf iPad und PC denselben Plan.
+function zufallsOrdnung(seed) {
+  const h = str => { let x = (2166136261 ^ Math.imul(seed, 2654435761)) >>> 0; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } x ^= x >>> 13; x = Math.imul(x, 1274126177) >>> 0; return (x % 100000) / 100000; };
+  const cache = new Map();
+  const key = p => { let v = cache.get(p.id); if (v === undefined) { v = p.l * p.b * (p.d || 1) * (0.6 + 0.8 * h(String(p.id))); cache.set(p.id, v); } return v; };
+  return (a, b) => (key(b) - key(a)) || (b.d - a.d);
+}
+
+function verteileMit(stuecke, bohlen, kerf, lege, ordnung, vorrang) {
+  const st = [];
+  bohlen.forEach((bo, bi) => nutzStreifen(bo, kerf).forEach((s, si) => st.push(Object.assign({ bohle: bi, nr: si, seite: bo.art === 'seite' ? 1 : 0, bahnen: [], abschnitte: [], teile: [] }, s))));
+  const sortiert = stuecke.map(p => Object.assign({}, p)).sort(ordnung || ORDNUNGEN[0]);
+  const ohne = [];
+  for (const p of sortiert) {
+    // Lagen: normal; bei drehbaren Stücken (Henrik 02.12.: Anleimer, Kante, Steg) auch Breite und Dicke getauscht.
+    // Die Faser bleibt immer längs, gedreht ändert sich nur die Lage der Jahresringe (wird markiert).
+    const lagen = [{ b: p.b, d: p.d, gedreht: false }];
+    if (p.drehbar && Math.abs(p.b - p.d) > EPS) lagen.push({ b: p.d, d: p.b, gedreht: true });
+    const kand = [];
+    for (const la of lagen) for (const s of st) if (s.d + EPS >= la.d && s.b + EPS >= la.b && s.l + EPS >= p.l) kand.push({ s, la });
+    // Henrik 03.12.: Stücke mit stehenden Jahresringen (Lamellen, Kulisse) zuerst ins Herz-/Mittelbrett, die übrigen bei gleicher Dicke zuerst ins Seitenbrett
+    const art = (x, y) => p.stehend ? (x.s.seite - y.s.seite) : (y.s.seite - x.s.seite);
+    kand.sort((x, y) => (vorrang && p.stehend ? art(x, y) : 0) || (x.s.d - y.s.d) || (vorrang && !p.stehend ? art(x, y) : 0) || (x.la.gedreht - y.la.gedreht) || (x.s.b - y.s.b) || (x.s.bohle - y.s.bohle) || (x.s.nr - y.s.nr));
+    let ok = false;
+    for (const { s, la } of kand) {
+      const q = Object.assign({}, p, la);
+      if (lege(s, q, kerf)) { Object.assign(p, la, { x: q.x, y: q.y, bohle: s.bohle }); s.teile.push(p); ok = true; break; }
+    }
+    if (!ok) ohne.push(p);
+  }
+  return { streifen: st, ohne: ohne };
+}
+
+/* Was „besser“ heißt (Henrik 02.12.): Für den Einkauf zählt, wie viel Holz noch fehlt, nicht die Stückzahl.
+   1. Passt alles hinein, gewinnt das.  2. Sonst weniger fehlendes Volumen (Länge × Breite × Dicke).
+   3. Bei gleichem Volumen weniger Lamellen/Kulisse im Seitenbrett (Henrik 03.12.: nur, wenn es anders nicht passt).
+   4. Dann weniger fehlende Stücke. */
+function imSeitenbrett(r) { return r.streifen.reduce((a, s) => a + (s.seite ? s.teile.filter(p => p.stehend).length : 0), 0); }
+function fehlVolumen(r) { return r.ohne.reduce((s, p) => s + p.l * p.b * (p.d || 1), 0); }
+function besser(x, y) {
+  const nx = x.ohne.length, ny = y.ohne.length;
+  if (!nx || !ny) {
+    if (nx || ny) return !nx;                                   // nur einer bringt alles unter
+    return imSeitenbrett(x) < imSeitenbrett(y);                 // beide: weniger Lamellen/Kulisse im Seitenbrett
+  }
+  const vx = fehlVolumen(x), vy = fehlVolumen(y), tol = 1e-9 * Math.max(vx, vy, 1);
+  if (vx < vy - tol) return true;
+  if (vx > vy + tol) return false;
+  const sx = imSeitenbrett(x), sy = imSeitenbrett(y);
+  if (sx !== sy) return sx < sy;
+  return nx < ny;
+}
+const STRATEGIEN = [["Bahnen", legeBahnen], ["Abschnitte", legeAbschnitte]];
+const STRATEGIE_VON_OBEN = ["Bahnen", (s, p, kerf) => legeBahnenR(s, p, kerf, true)];
+function schraeg(bohlen, kerf) {
+  return bohlen.some(bo => nutzStreifen(bo, kerf).some(s => Math.abs(s.loA - s.loE) > EPS || Math.abs(s.hiA - s.hiE) > EPS));
+}
+function bestesAus(stuecke, bohlen, kerf, extra) {
+  // Bahnen von oben nur, wenn eine Bohle abholzig ist (sonst Spiegelbild von „Bahnen“, gleiches Ergebnis)
+  const strat = schraeg(bohlen, kerf) ? STRATEGIEN.concat([STRATEGIE_VON_OBEN]) : STRATEGIEN;
+  const ord = ORDNUNGEN.slice();
+  for (let i = 0; i < (extra || 0); i++) ord.push(zufallsOrdnung(i + 1));
+  // Vorrang Jahresringe (Henrik 03.12.) nur, wenn es ein Seitenbrett und Lamellen/Kulisse gibt; die Rechnung ohne Vorrang
+  // läuft immer mit, damit der Vorrang nie mehr Holz kostet (besser(): Holzmenge zuerst, dann Seitenbrett)
+  const vorrang = bohlen.some(b => b.art === 'seite') && stuecke.some(p => p.stehend) ? [false, true] : [false];
+  let best = null;
+  for (const vr of vorrang)
+    for (const [name, lege] of strat)
+      for (const o of ord) {
+        const r = verteileMit(stuecke, bohlen, kerf, lege, o, vr);
+        r.strategie = name;
+        if (!best || besser(r, best)) best = r;
+      }
+  return best;
+}
+
+/* Stücke (je Stück ein Eintrag {id, l, b, d, ...}) auf Bohlen verteilen.
+   Regeln: Faser immer längs (nie Länge tauschen); ein Stück nur in eine Bohle, die mindestens so dick ist;
+   jeweils in die dünnste Bohle, die reicht (spart dickes Holz); zwischen Bahnen, Abschnitten und Stücken je ein Sägeschnitt.
+   Zwei Strategien (abholzig drei) × fünf Reihenfolgen, die beste nach besser() gilt.
+   extra = weitere Reihenfolgen mit festem Zufall (Zuschnittplan); das Ergebnis ist nie schlechter als ohne. */
+function verteile(stuecke, bohlen, saege, extra) {
+  const kerf = Math.max(0, saege || 0);
+  let r = bestesAus(stuecke, bohlen, kerf, extra);
+  // Eine Bohle mehr darf nie schlechter rechnen (Endprüfung 02.12.): Verteilung ohne die letzte Bohle nehmen
+  // und nur das, was dort fehlt, in die letzte Bohle legen. Ist das besser, gilt es.
+  if (bohlen.length > 1) {
+    const n = bohlen.length - 1;
+    const vor = verteile(stuecke, bohlen.slice(0, n), kerf);
+    const rest = bestesAus(vor.ohne, [bohlen[n]], kerf, extra);
+    rest.streifen.forEach(s => { s.bohle = n; s.teile.forEach(p => { p.bohle = n; }); });
+    const komb = { streifen: vor.streifen.concat(rest.streifen), ohne: rest.ohne, strategie: "je Bohle" };
+    if (besser(komb, r)) r = komb;
+  }
+  // Die Rechnung vor dem 02.12., 10:30 (nur „dick zuerst“, Bohle für Bohle nach Stückzahl) läuft mit:
+  // ist sie nach besser() besser, gilt sie. So wird die neue Rechnung nie schlechter als die alte.
+  const alt = verteileAlt(stuecke, bohlen, kerf);
+  if (besser(alt, r)) r = alt;
+  return r;
+}
+function besserAnzahl(x, y) {
+  const fl = r => r.ohne.reduce((s, p) => s + p.l * p.b * (p.d || 1), 0);
+  return x.ohne.length < y.ohne.length || (x.ohne.length === y.ohne.length && fl(x) < fl(y) - EPS);
+}
+function verteileAlt(stuecke, bohlen, kerf) {
+  const a = verteileMit(stuecke, bohlen, kerf, legeBahnen, ORDNUNGEN[0]);
+  const b = verteileMit(stuecke, bohlen, kerf, legeAbschnitte, ORDNUNGEN[0]);
+  let r = besserAnzahl(b, a) ? b : a;
+  r.strategie = r === a ? "Bahnen" : "Abschnitte";
+  if (bohlen.length > 1) {
+    const n = bohlen.length - 1;
+    const vor = verteileAlt(stuecke, bohlen.slice(0, n), kerf);
+    const ra = verteileMit(vor.ohne, [bohlen[n]], kerf, legeBahnen, ORDNUNGEN[0]);
+    const rb = verteileMit(vor.ohne, [bohlen[n]], kerf, legeAbschnitte, ORDNUNGEN[0]);
+    const rest = besserAnzahl(rb, ra) ? rb : ra;
+    rest.streifen.forEach(s => { s.bohle = n; s.teile.forEach(p => { p.bohle = n; }); });
+    const komb = { streifen: vor.streifen.concat(rest.streifen), ohne: rest.ohne, strategie: "je Bohle" };
+    if (besserAnzahl(komb, r)) r = komb;
+  }
+  return r;
+}
+
+/* Furnier: Pakete {l, b, b2, n, d}: n Blätter je Paket, b / b2 = nutzbare Breite ohne Splint an beiden Enden (abholzig, 03.12.).
+   Streifen (Lamellen) werden wie Stücke behandelt, Dicke zählt nicht (Prüfung getrennt).
+   Schnittzugabe je Schnitt (Fügen) einstellbar. */
+function verteileFurnier(streifen, pakete, zugabe) {
+  const blaetter = [];
+  pakete.forEach((pk, pi) => { for (let i = 0; i < (pk.n || 0); i++) blaetter.push({ l: pk.l, b: pk.b, b2: pk.b2, d: 0, paket: pi }); });
+  const st = streifen.map(s => Object.assign({}, s, { d: 0 }));
+  const r = verteile(st, blaetter, zugabe || 0);
+  r.blaetter = blaetter;
+  return r;
+}
+
+if (false && typeof module !== 'undefined') module.exports = { nutzStreifen, bohleGeo, frei, loBei, hiBei, verteile, verteileFurnier, fehlVolumen, besser, imSeitenbrett };
+
+</script>
+<script>
+"use strict";
+const DATEN = {"stand_liste": "05.12.2026 15:52", "gebaut": "05.12.2026 15:53", "saege": 4.5, "zu_d": 2.0, "zu_b": 4.0, "stuecke": [{"pos": "1", "name": "Deckplatte", "was": "Bohlenstück für die Anleimer-Lagen von Deck- und Grundplatte, lange Stücke", "n": 1, "l": 2100.0, "b": 107.0, "d": 43.2, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": true, "stehend": false}, {"pos": "1", "name": "Deckplatte", "was": "Bohlenstück für die Anleimer-Lagen von Deck- und Grundplatte, kurze Stücke", "n": 1, "l": 592.0, "b": 107.0, "d": 43.2, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": true, "stehend": false}, {"pos": "3", "name": "Mittelseite links", "was": "Brett für alle Einlagen unter der Glasnut, aus der Bohle", "n": 1, "l": 400.0, "b": 60.0, "d": 23.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "3", "name": "Mittelseite links", "was": "Hobelstück für beide Kanten vorn, aus der Bohle", "n": 1, "l": 420.0, "b": 73.0, "d": 33.0, "art": "Leiste", "wie": "fertig 73 × 33, angehobelt 69 × 31, dazu Anhobeln 4 / 2", "drehbar": true, "stehend": false}, {"pos": "5", "name": "Mittelseite Mitte (zwischen den Schubkästen)", "was": "Anleimer vorn, aus der Bohle", "n": 1, "l": 560.0, "b": 27.0, "d": 29.2, "art": "Leiste", "wie": "fertig 27 × 29,2, angehobelt 23 × 27,2, dazu Anhobeln 4 / 2", "drehbar": true, "stehend": false}, {"pos": "9", "name": "Konstruktionsboden Mitte", "was": "Anleimer vorn, aus der Bohle", "n": 1, "l": 545.0, "b": 47.5, "d": 33.2, "art": "Leiste", "wie": "fertig 47,5 × 33,2, angehobelt 43,5 × 31,2, dazu Anhobeln 4 / 2", "drehbar": true, "stehend": false}, {"pos": "10", "name": "Gestell Rundung", "was": "Bohlenstück für die inneren Leisten", "n": 2, "l": 700.0, "b": 162.0, "d": 45.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "10", "name": "Gestell Rundung", "was": "Bohlenstück für die äußeren Leisten", "n": 1, "l": 700.0, "b": 114.0, "d": 45.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "11", "name": "Gestell Steg", "was": "Steg-Leiste aus der Bohle", "n": 3, "l": 637.0, "b": 42.0, "d": 40.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": true, "stehend": false}, {"pos": "12", "name": "Gestell Fuß", "was": "Leiste für 4 Rohlinge", "n": 1, "l": 1515.0, "b": 106.0, "d": 46.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "22", "name": "Vorderstück", "was": "Hobelstück Vorderstücke", "n": 1, "l": 465.0, "b": 124.0, "d": 22.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "22", "name": "Vorderstück", "was": "Reserve und Probe-Zinken", "n": 1, "l": 465.0, "b": 124.0, "d": 22.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "23", "name": "Hinterstück", "was": "Hobelstück Hinterstücke", "n": 1, "l": 465.0, "b": 105.0, "d": 22.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "24", "name": "Schubkastenseite", "was": "Hobelstück Seiten", "n": 2, "l": 620.0, "b": 123.0, "d": 22.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "24", "name": "Schubkastenseite", "was": "Reserve und Probe", "n": 1, "l": 620.0, "b": 123.0, "d": 22.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "27", "name": "Kulissenteil A (zur Mittelseite)", "was": "Leiste Nussbaum für 2 Teile A", "n": 3, "l": 620.0, "b": 55.0, "d": 20.0, "art": "Liste", "wie": "Maß aus der Bohle laut App; entschieden Henrik 03.12.: 20 roh (fertig 10, vor der Breitband 11, angehobelt 18, + 2 Anhobeln). Breite 55 aus der Liste (nach derselben Regel wären es 56)", "drehbar": false, "stehend": true}, {"pos": "29", "name": "Kulissenteil B (zum Schubkasten)", "was": "Leiste Nussbaum für 2 Teile B", "n": 3, "l": 620.0, "b": 55.0, "d": 20.0, "art": "Liste", "wie": "Maß aus der Bohle laut App; entschieden Henrik 03.12.: 20 roh (fertig 10, vor der Breitband 11, angehobelt 18, + 2 Anhobeln). Breite 55 aus der Liste (nach derselben Regel wären es 56)", "drehbar": false, "stehend": true}, {"pos": "32", "name": "Gestell Fuß hinten links (mit Kabelkanal)", "was": "Stück für beide Lagen", "n": 1, "l": 400.0, "b": 106.0, "d": 52.0, "art": "Liste", "wie": "Maß aus der Bohle laut App", "drehbar": false, "stehend": false}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "9,5 Fluo 1432 Orange, Leisten", "n": 2, "l": 750.0, "b": 119.0, "d": 20.7, "art": "Leiste", "wie": "fertig 108 × 11,7, angehobelt 115 × 18,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "10,5 Fluo 1432 Orange, Leisten", "n": 2, "l": 750.0, "b": 159.0, "d": 21.7, "art": "Leiste", "wie": "fertig 148 × 12,7, angehobelt 155 × 19,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "10,5 Nussbaum ohne Belag, Leisten", "n": 2, "l": 740.0, "b": 143.0, "d": 23.7, "art": "Leiste", "wie": "fertig 132 × 14,7, angehobelt 139 × 21,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "10,5 Polaris 2902 Schwarz, Leisten", "n": 3, "l": 750.0, "b": 116.0, "d": 21.7, "art": "Leiste", "wie": "fertig 105 × 12,7, angehobelt 112 × 19,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "11,5 Fluo 1432 Orange, Leisten", "n": 3, "l": 750.0, "b": 130.0, "d": 22.7, "art": "Leiste", "wie": "fertig 119 × 13,7, angehobelt 126 × 20,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "11,5 Nussbaum ohne Belag, Leisten", "n": 3, "l": 740.0, "b": 113.0, "d": 24.7, "art": "Leiste", "wie": "fertig 102 × 15,7, angehobelt 109 × 22,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "11,5 Polaris 2902 Schwarz, Leisten", "n": 2, "l": 750.0, "b": 159.0, "d": 22.7, "art": "Leiste", "wie": "fertig 148 × 13,7, angehobelt 155 × 20,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "13,5 Fluo 1432 Orange, Leisten", "n": 2, "l": 750.0, "b": 159.0, "d": 24.7, "art": "Leiste", "wie": "fertig 148 × 15,7, angehobelt 155 × 22,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "13,5 Nussbaum ohne Belag, Leisten", "n": 3, "l": 740.0, "b": 127.0, "d": 26.7, "art": "Leiste", "wie": "fertig 116 × 17,7, angehobelt 123 × 24,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "43", "name": "Lamellenplatten Rolladen", "was": "13,5 Polaris 2902 Schwarz, Leisten", "n": 2, "l": 750.0, "b": 159.0, "d": 24.7, "art": "Leiste", "wie": "fertig 148 × 15,7, angehobelt 155 × 22,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "54", "name": "Lamellenplatten Fronten", "was": "10,5 Fluo 1432 Orange, Leisten", "n": 2, "l": 1090.0, "b": 116.0, "d": 21.7, "art": "Leiste", "wie": "fertig 105 × 12,7, angehobelt 112 × 19,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "54", "name": "Lamellenplatten Fronten", "was": "10,5 Nussbaum ohne Belag, Leisten", "n": 2, "l": 1090.0, "b": 116.0, "d": 23.7, "art": "Leiste", "wie": "fertig 105 × 14,7, angehobelt 112 × 21,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "54", "name": "Lamellenplatten Fronten", "was": "10,5 Polaris 2902 Schwarz, Leisten", "n": 2, "l": 1090.0, "b": 116.0, "d": 21.7, "art": "Leiste", "wie": "fertig 105 × 12,7, angehobelt 112 × 19,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "54", "name": "Lamellenplatten Fronten", "was": "11,5 Fluo 1432 Orange, Leisten", "n": 2, "l": 1090.0, "b": 116.0, "d": 22.7, "art": "Leiste", "wie": "fertig 105 × 13,7, angehobelt 112 × 20,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "54", "name": "Lamellenplatten Fronten", "was": "11,5 Nussbaum ohne Belag, Leisten", "n": 2, "l": 1090.0, "b": 116.0, "d": 24.7, "art": "Leiste", "wie": "fertig 105 × 15,7, angehobelt 112 × 22,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "54", "name": "Lamellenplatten Fronten", "was": "11,5 Polaris 2902 Schwarz, Leisten", "n": 2, "l": 1090.0, "b": 116.0, "d": 22.7, "art": "Leiste", "wie": "fertig 105 × 13,7, angehobelt 112 × 20,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "54", "name": "Lamellenplatten Fronten", "was": "13,5 Fluo 1432 Orange, Leisten", "n": 2, "l": 1090.0, "b": 116.0, "d": 24.7, "art": "Leiste", "wie": "fertig 105 × 15,7, angehobelt 112 × 22,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "54", "name": "Lamellenplatten Fronten", "was": "13,5 Nussbaum ohne Belag, Leisten", "n": 2, "l": 1090.0, "b": 116.0, "d": 26.7, "art": "Leiste", "wie": "fertig 105 × 17,7, angehobelt 112 × 24,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}, {"pos": "54", "name": "Lamellenplatten Fronten", "was": "13,5 Polaris 2902 Schwarz, Leisten", "n": 2, "l": 1090.0, "b": 116.0, "d": 24.7, "art": "Leiste", "wie": "fertig 105 × 15,7, angehobelt 112 × 22,7, dazu Anhobeln 4 / 2", "drehbar": false, "stehend": true}], "furnier": [{"pos": "1", "name": "Deckplatte", "was": "Furnier, vorn außen", "n": 3, "l": 1120.0, "b": 111.0, "d": 1.5}, {"pos": "1", "name": "Deckplatte", "was": "Furnier, innen", "n": 6, "l": 1120.0, "b": 102.0, "d": 1.5}, {"pos": "1", "name": "Deckplatte", "was": "Furnier, hinten außen", "n": 3, "l": 1120.0, "b": 111.0, "d": 1.5}, {"pos": "2", "name": "Grundplatte", "was": "Furnier, vorn außen", "n": 3, "l": 1120.0, "b": 111.0, "d": 1.5}, {"pos": "2", "name": "Grundplatte", "was": "Furnier, innen", "n": 6, "l": 1120.0, "b": 102.0, "d": 1.5}, {"pos": "2", "name": "Grundplatte", "was": "Furnier, hinten außen", "n": 3, "l": 1120.0, "b": 111.0, "d": 1.5}, {"pos": "3", "name": "Mittelseite links", "was": "Furnier, vorn außen", "n": 3, "l": 764.5, "b": 111.67, "d": 1.5}, {"pos": "3", "name": "Mittelseite links", "was": "Furnier, innen", "n": 3, "l": 764.5, "b": 102.67, "d": 1.5}, {"pos": "3", "name": "Mittelseite links", "was": "Furnier, hinten außen", "n": 3, "l": 764.5, "b": 111.67, "d": 1.5}, {"pos": "5", "name": "Mittelseite Mitte (zwischen den Schubkästen)", "was": "Furnier, vorn außen", "n": 3, "l": 587.9, "b": 112.0, "d": 1.5}, {"pos": "5", "name": "Mittelseite Mitte (zwischen den Schubkästen)", "was": "Furnier, innen", "n": 3, "l": 587.9, "b": 103.0, "d": 1.5}, {"pos": "5", "name": "Mittelseite Mitte (zwischen den Schubkästen)", "was": "Furnier, hinten außen", "n": 3, "l": 587.9, "b": 112.0, "d": 1.5}, {"pos": "9", "name": "Konstruktionsboden Mitte", "was": "Furnier, vorn außen", "n": 3, "l": 565.0, "b": 117.5, "d": 1.5}, {"pos": "9", "name": "Konstruktionsboden Mitte", "was": "Furnier, innen", "n": 3, "l": 565.0, "b": 108.5, "d": 1.5}, {"pos": "9", "name": "Konstruktionsboden Mitte", "was": "Furnier, hinten außen", "n": 3, "l": 565.0, "b": 117.5, "d": 1.5}], "nicht": ["Pos. 26 Hobelstück Dominoleisten: Rest Buche, Eiche oder Nussbaum (aus einem Rest, nicht eingerechnet)"], "volumen_m3": 0.1657, "furnier_m2": 4.769};
+const VORGABE = /*__VORGABE__*/null;   // nur für das PDF vom PC (zuschnitt_pdf.py), in der App immer null
+const SCHLUESSEL = "holzkauf_nussbaum_v1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const zahl = v => { if (v === "" || v == null) return null; const x = parseFloat(String(v).replace(",", ".")); return isFinite(x) ? x : null; };
+const f = (x, st) => x == null ? "–" : x.toLocaleString("de-DE", {maximumFractionDigits: st == null ? 1 : st});
+const m2 = x => (x / 1e6).toLocaleString("de-DE", {maximumFractionDigits: 2});
+const m3 = x => (x / 1e9).toLocaleString("de-DE", {maximumFractionDigits: 3});
+
+let Z = { bohlen: [], pakete: [], einst: { saege: DATEN.saege, fzug: 0, ende: 50 }, offen: null, haken: {} };
+// Brettart (Henrik 03.12.): Kennzeichnung mit Hinweis zu den Jahresringen. Kernstreifen gibt es bei jeder Brettart
+// (Henrik 03.12.: „auch beim Mittelbrett und Seitenbrett muss ich meist den Kern rausschneiden“).
+const ART = { herz: ["Herzbrett", "Markröhre in der Mitte. Stehende Jahresringe links und rechts vom Kernstreifen."],
+  mittel: ["Mittelbrett", "Neben dem Herzbrett. Stehende Jahresringe, verzieht sich wenig."],
+  seite: ["Seitenbrett", "Außen am Stamm. Liegende Jahresringe, meist mehr Splint, schüsselt eher."] };
+const saegeJetzt = () => Math.max(0, zahl(Z.einst.saege) ?? DATEN.saege);
+const breitText = (a, e) => e != null && Math.abs(e - a) > 0.05 ? f(a) + "–" + f(e) : f(a);
+
+// ---------- Speichern ----------
+function stimmt(o) {   // Aufbau prüfen, bevor etwas übernommen wird (Endprüfung 02.12.)
+  const liste = x => x === undefined || (Array.isArray(x) && x.every(e => e && typeof e === "object" && !Array.isArray(e)));
+  return !!o && typeof o === "object" && !Array.isArray(o) && liste(o.bohlen) && liste(o.pakete) && (o.einst === undefined || (!!o.einst && typeof o.einst === "object"));
+}
+function laden() {
+  try {
+    const t = localStorage.getItem(SCHLUESSEL);
+    if (t) {
+      const o = JSON.parse(t);
+      if (!stimmt(o)) throw new Error("gespeicherte Daten beschädigt");
+      Z.bohlen = o.bohlen || []; Z.pakete = o.pakete || [];
+      Z.einst = Object.assign({ saege: DATEN.saege, fzug: 0, ende: 50 }, o.einst || {});
+      Z.haken = (o.haken && typeof o.haken === "object" && !Array.isArray(o.haken)) ? o.haken : {};
+    }
+    melde(true, "Gespeichert auf diesem Gerät ✓");
+  } catch (e) {
+    Z.speicherKaputt = true;   // alte Daten nicht überschreiben
+    melde(false, "Gespeicherte Eingaben nicht lesbar (" + (e.message || e.name) + "). Sie bleiben unberührt. Neue Eingaben werden erst gespeichert, wenn du unter „Mehr“ eine Sicherung lädst oder alles löschst.");
+  }
+}
+let speicherTimer = null;
+function speichern() {
+  clearTimeout(speicherTimer);
+  if (Z.speicherKaputt || Z.nurAnsicht) return;
+  speicherTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(SCHLUESSEL, JSON.stringify({ bohlen: Z.bohlen, pakete: Z.pakete, einst: Z.einst, haken: Z.haken }));
+      const pr = localStorage.getItem(SCHLUESSEL);
+      if (!pr) throw new Error("leer");
+      const u = new Date();
+      melde(true, "Gespeichert " + u.toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}) + " ✓");
+    } catch (e) { melde(false, "NICHT gespeichert (" + e.name + ")! Bitte unter „Mehr“ die Sicherung speichern."); }
+  }, 250);
+}
+function melde(ok, text) { const el = $("#speicher"); el.textContent = text; el.className = ok ? "klein" : "fehler"; }
+
+// ---------- Stücke ----------
+function stueckListe(faktor) {
+  const out = [];
+  DATEN.stuecke.forEach((s, i) => { for (let k = 0; k < s.n * faktor; k++) out.push({ id: i + ":" + k, zeile: i, l: s.l, b: s.b, d: s.d, drehbar: !!s.drehbar, stehend: !!s.stehend }); });
+  return out;
+}
+function furnierListe() {
+  const out = [];
+  DATEN.furnier.forEach((s, i) => { for (let k = 0; k < s.n; k++) out.push({ id: i + ":" + k, zeile: i, l: s.l, b: s.b, d: 0 }); });
+  return out;
+}
+function bohleWerte(bo) {
+  const o = {};
+  for (const k of ["l","b","b2","d","splintL","splintR","kern","kernMitte","endeVorn","endeHinten","fehlerLaenge","fehlerAb"]) {
+    const x = zahl(bo[k]); o[k] = x == null ? null : Math.max(0, x);   // negative Eingaben zählen als 0
+  }
+  o.kernMitte = o.kernMitte == null ? undefined : o.kernMitte;
+  o.fehlerAb = o.fehlerAb == null ? undefined : o.fehlerAb;
+  o.b2 = o.b2 > 0 ? o.b2 : undefined;   // leer oder 0 = hinten gleich breit wie vorn
+  o.art = ART[bo.art] ? bo.art : "";
+  return o;
+}
+function bohleOk(o) { return o.l > 0 && o.b > 0 && o.d > 0; }
+
+function rechne() {
+  const bo = Z.bohlen.map(bohleWerte);
+  const gueltig = bo.map((o, i) => ({ o, i })).filter(x => bohleOk(x.o));
+  const liste = gueltig.map(x => x.o);
+  const saege = saegeJetzt();
+  const r1 = verteile(stueckListe(1), liste, saege);
+  const r2 = verteile(stueckListe(2), liste, saege);
+  // Bohlen-Index zurück auf Z.bohlen
+  for (const r of [r1, r2]) r.streifen.forEach(s => s.bohleZ = gueltig[s.bohle].i);
+  const pk = Z.pakete.map(p => ({ l: zahl(p.l), b: zahl(p.b), b2: zahl(p.b2) > 0 ? zahl(p.b2) : undefined, n: Math.max(0, Math.floor(zahl(p.n) || 0)), d: zahl(p.d) }))
+    .filter(p => p.l > 0 && p.b > 0 && p.n > 0);
+  const rf = verteileFurnier(furnierListe(), pk, Math.max(0, zahl(Z.einst.fzug) || 0));
+  return { r1, r2, rf, bo, pk, saege, liste, gueltig };
+}
+
+// ---------- Zusammenfassen ----------
+function fehlZeilen(ohne, faktor) {
+  const m = new Map();
+  ohne.forEach(p => m.set(p.zeile, (m.get(p.zeile) || 0) + 1));
+  return [...m.entries()].map(([zeile, anz]) => ({ s: DATEN.stuecke[zeile], anz, soll: DATEN.stuecke[zeile].n * faktor }))
+    .sort((a, b) => (b.s.d - a.s.d) || (b.s.l - a.s.l));
+}
+function gruppeVon(d) { return d > 40 ? "dick" : d > 27 ? "mittel" : "duenn"; }
+const GRUPPE = { dick: "Dicke Bohle (über 40)", mittel: "Mittlere Bohle (über 27 bis 40)", duenn: "Dünne Bohle (bis 27)" };
+function fehlNachGruppe(ohne) {
+  const g = {};
+  ohne.forEach(p => {
+    const k = gruppeVon(p.d);
+    const x = g[k] || (g[k] = { n: 0, maxD: 0, maxL: 0, maxB: 0, fl: 0 });
+    x.n++; x.maxD = Math.max(x.maxD, p.d); x.maxL = Math.max(x.maxL, p.l); x.maxB = Math.max(x.maxB, p.b); x.fl += p.l * p.b;
+  });
+  return g;
+}
+function fehlText(ohne) {
+  const g = fehlNachGruppe(ohne);
+  return ["dick","mittel","duenn"].filter(k => g[k]).map(k => {
+    const x = g[k];
+    return `<li><b>${GRUPPE[k]}:</b> ${x.n} Stück, mindestens ${f(x.maxD)} dick, längstes ${f(x.maxL,0)}, breitestes ${f(x.maxB)}, zusammen ${m2(x.fl)} m² Fläche plus Sägeschnitte, Kern und Splint</li>`;
+  }).join("");
+}
+
+// ---------- Anzeigen: Bohlen ----------
+const FELDER = [
+  ["d","Dicke","an der dünnsten Stelle"],["l","Länge","ganze Bohle, ab vorn (V)"],
+  ["b","Breite vorn","mit Splint"],["b2","Breite hinten","mit Splint; leer = wie vorn"],
+  ["splintL","Splint links","von vorn gesehen; läuft parallel zur Kante; 0 = keiner"],["splintR","Splint rechts","0 = keiner"],
+  ["kern","Kernstreifen","Breite, die um die Markröhre rauskommt, 0 = kein Kern"],
+  ["kernMitte","Kern liegt bei","Mitte des Kerns ab linker Kante, vorn gemessen; leer = Mitte"],["endeVorn","Endriss vorn","so weit abschneiden"],
+  ["endeHinten","Endriss hinten","so weit abschneiden"],["fehlerLaenge","Fehler (Länge)","unbrauchbare Länge, z. B. Ast, Riss; 0 = keiner"],["fehlerAb","Fehler beginnt bei","Abstand vom vorderen Ende; leer = am hinteren Ende"]
+];
+function neueBohle(vorlage) {
+  const e = zahl(Z.einst.ende) ?? 50;
+  const bo = vorlage ? Object.assign({}, vorlage) : { art: "", d: "", l: "", b: "", b2: "", splintL: "", splintR: "", kern: "0", kernMitte: "", endeVorn: String(e), endeHinten: String(e), fehlerLaenge: "0", fehlerAb: "", notiz: "" };
+  bo.id = Date.now() + Math.random();
+  Z.bohlen.push(bo); Z.offen = bo.id; speichern(); zeigeAlles();
+  setTimeout(() => { const el = document.querySelector(`[data-id="${bo.id}"] input`); if (el) el.focus(); }, 50);
+}
+function zusText(bo) {
+  const o = bohleWerte(bo);
+  if (!bohleOk(o)) return `<span style="color:var(--rot)">Dicke, Länge und Breite fehlen noch</span>`;
+  const strf = nutzStreifen(o, saegeJetzt());
+  const nb = s => breitText(Math.max(0, s.hiA - s.loA), Math.max(0, s.hiE - s.loE));
+  return `${o.art ? ART[o.art][0] + " · " : ""}${f(o.d)} × ${f(o.l,0)} × ${breitText(o.b, o.b2)} · nutzbar ${strf.map(s => nb(s) + " breit").join(" + ") || "nichts"}${strf.length ? ", " + f(strf[0].l,0) + " lang" : ""}`;
+}
+function zeigeBohlen(R) {
+  const box = $("#bohlen-liste");
+  if (!Z.bohlen.length) { box.innerHTML = `<div class="leer">Noch keine Bohle eingegeben.<br>Tippe auf „＋ Bohle eingeben“.</div>`; return; }
+  box.innerHTML = Z.bohlen.map((bo, i) => {
+    const o = bohleWerte(bo);
+    const offen = Z.offen === bo.id;
+    const strf = bohleOk(o) ? nutzStreifen(o, saegeJetzt()) : [];
+    const zu1 = R.r1.streifen.filter(s => s.bohleZ === i).reduce((a, s) => a + s.teile.length, 0);
+    let warn = "";
+    if (bohleOk(o) && !strf.length) warn = `<div class="warn">Nichts nutzbar: Splint, Kern oder Endrisse sind zusammen größer als die Bohle.</div>`;
+    const zus = zusText(bo);
+    const artwahl = offen ? `<div class="artwahl" role="group" aria-label="Brettart">${Object.entries(ART).map(([k, [tx]]) => `<button type="button" data-a="art" data-v="${k}" class="${bo.art === k ? "an" : ""}" aria-pressed="${bo.art === k}">${tx}</button>`).join("")}</div>
+      <div class="mini">${ART[bo.art] ? ART[bo.art][1] : "Brettart antippen: frag den Händler oder schau auf die Stirnseite (Jahresringe)."}</div>` : "";
+    const felder = offen ? `<div class="felder">${FELDER.map(([k, t, h]) =>
+      `<div class="feld"><label for="b${i}${k}">${t}</label><input id="b${i}${k}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(bo[k])}"><div class="h">${h}</div></div>`).join("")}
+      <div class="feld breit"><label for="b${i}n">Notiz</label><input id="b${i}n" data-k="notiz" value="${esc(bo.notiz)}" autocomplete="off"><div class="h">z. B. Stapel, Nummer am Holz, Farbe, stehende Jahresringe</div></div></div>` : "";
+    return `<div class="karte${offen ? " offen" : ""}" data-id="${bo.id}" data-i="${i}">
+      <div class="kopf"><div><b>Bohle ${i + 1}</b> <span class="pill">${zu1} Stück drin</span><div class="mini zus">${zus}</div>${bo.notiz && !offen ? `<div class="mini">${esc(bo.notiz)}</div>` : ""}</div>
+      <button class="knopf klein" data-a="auf">${offen ? "Fertig" : "Ändern"}</button></div>
+      ${warn}${artwahl}${felder}
+      ${offen ? `<div class="reihe" style="margin-top:10px"><button class="knopf klein" data-a="kopie">Gleiche Bohle noch mal</button><button class="knopf klein weg" data-a="weg">Löschen</button></div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+// ---------- Anzeigen: Furnier ----------
+const PFELDER = [["l","Blattlänge",""],["b","Nutzbare Breite vorn","ohne Splint"],["b2","Nutzbare Breite hinten","ohne Splint; leer = wie vorn"],["n","Blätter im Paket",""],["d","Dicke gemessen","mit Messschieber"]];
+function zeigePakete(R) {
+  const box = $("#pakete-liste");
+  if (!Z.pakete.length) { box.innerHTML = `<div class="leer">Noch kein Furnierpaket eingegeben.</div>`; }
+  else box.innerHTML = Z.pakete.map((p, i) => {
+    const offen = Z.offen === p.id;
+    const zus = zahl(p.l) > 0 ? `${zahl(p.n) || 0} Blätter · ${f(zahl(p.l),0)} × ${breitText(zahl(p.b), zahl(p.b2) > 0 ? zahl(p.b2) : null)} · ${p.d ? f(zahl(p.d), 2) + " dick" : "Dicke fehlt"}` : `<span style="color:var(--rot)">Maße fehlen noch</span>`;
+    return `<div class="karte${offen ? " offen" : ""}" data-pid="${p.id}" data-i="${i}">
+      <div class="kopf"><div><b>Paket ${i + 1}</b><div class="mini">${zus}</div>${p.notiz && !offen ? `<div class="mini">${esc(p.notiz)}</div>` : ""}</div>
+      <button class="knopf klein" data-a="auf">${offen ? "Fertig" : "Ändern"}</button></div>
+      ${offen ? `<div class="felder">${PFELDER.map(([k, t, h]) => `<div class="feld"><label for="p${i}${k}">${t}</label><input id="p${i}${k}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(p[k])}"><div class="h">${h}</div></div>`).join("")}
+      <div class="feld breit"><label for="p${i}no">Notiz</label><input id="p${i}no" data-k="notiz" value="${esc(p.notiz)}"><div class="h">z. B. Paketnummer, Stamm</div></div></div>
+      <div class="reihe" style="margin-top:10px"><button class="knopf klein weg" data-a="weg">Löschen</button></div>` : ""}
+    </div>`;
+  }).join("");
+  $("#furnier-kurz").innerHTML = furnierAmpel(R);
+}
+function furnierAmpel(R) {
+  if (!R.pk.length && Z.pakete.length) return `<div class="ampel grau"><span class="gross">Paket unvollständig</span><span class="norm">Bitte Blattlänge, nutzbare Breite und Zahl der Blätter eintragen.</span></div>`;
+  if (!R.pk.length) return `<div class="ampel grau"><span class="gross">Noch kein Furnier eingegeben</span><span class="norm">Gebraucht: ${DATEN.furnier.reduce((a, s) => a + s.n, 0)} Streifen, ${f(DATEN.furnier_m2, 2)} m², Blätter mindestens ${f(Math.max(...DATEN.furnier.map(s => s.l)),0)} lang.</span></div>`;
+  const ohne = R.rf.ohne;
+  let dick = "";
+  const ds = R.pk.filter(p => p.d != null && Math.abs(p.d - 1.5) > 0.05).map(p => f(p.d, 2));
+  if (ds.length) dick = `<div class="warn"><b>Dicke ${ds.join(", ")} statt 1,5:</b> Das ist in Ordnung, aber die Rechner und Programme der App rechnen mit 1,5. Gib dem Stücklisten-Chat die gemessene Dicke, dann wird nachgezogen.</div>`;
+  const ohneD = R.pk.filter(p => p.d == null).length ? `<div class="warn">Bei mindestens einem Paket fehlt die Dicke.</div>` : "";
+  if (!ohne.length) return `<div class="ampel gruen"><span class="gross">✓ Furnier reicht</span><span class="norm">Alle ${furnierListe().length} Streifen passen auf die Blätter, mit der Reserve-Fläche je Teil.</span></div>${dick}${ohneD}`;
+  const m = new Map(); ohne.forEach(p => m.set(p.zeile, (m.get(p.zeile) || 0) + 1));
+  const kurz = Math.max(...R.pk.map(p => p.l)) < Math.max(...DATEN.furnier.map(s => s.l));
+  return `<div class="ampel rot"><span class="gross">✗ Furnier reicht nicht: es fehlen ${ohne.length} Streifen</span>
+    <span class="norm">${kurz ? "Kein Blatt ist lang genug für die längsten Streifen (" + f(Math.max(...DATEN.furnier.map(s => s.l)), 0) + "). " : ""}Fehlend:</span>
+    <ul class="norm">${[...m.entries()].map(([z, a]) => { const s = DATEN.furnier[z]; return `<li>Pos. ${esc(s.pos)} ${esc(s.name)}, ${esc(s.was)}: ${a} von ${s.n} (${f(s.l)} × ${f(s.b)})</li>`; }).join("")}</ul></div>${dick}${ohneD}`;
+}
+
+// ---------- Anzeigen: Ergebnis ----------
+function ampelText(R) {
+  const n1 = R.r1.ohne.length, n2 = R.r2.ohne.length;
+  if (!Z.bohlen.length) return `<div class="ampel grau"><span class="gross">Noch keine Bohle eingegeben</span><span class="norm">Gebraucht: ${stueckListe(1).length} Stücke, ${f(DATEN.volumen_m3 * 1000, 0)} Liter (${f(DATEN.volumen_m3, 3)} m³) ohne Verschnitt.</span></div>`;
+  if (!n1 && !n2) return `<div class="ampel gruen"><span class="gross">✓ Reicht, auch die doppelte Menge passt</span><span class="norm">Jedes Stück passt zweimal in die eingegebenen Bohlen.</span></div>`;
+  if (!n1) return `<div class="ampel gelb"><span class="gross">◐ Reicht einfach, für die doppelte Menge fehlt noch etwas</span><span class="norm">Alle Stücke passen einmal. Für die doppelte Menge (Heiko Schreibers Rat) fehlen noch ${n2} Stücke:</span><ul class="norm">${fehlText(R.r2.ohne)}</ul></div>`;
+  return `<div class="ampel rot"><span class="gross">✗ Reicht nicht: es fehlen ${n1} Stücke</span><span class="norm">So viel brauchst du noch (einfache Menge):</span><ul class="norm">${fehlText(R.r1.ohne)}</ul></div>`;
+}
+function zeigeErgebnis(R) {
+  const doppelt = !!Z.zeigeDoppelt;
+  const r = doppelt ? R.r2 : R.r1;
+  let h = ampelText(R);
+  h += furnierAmpel(R);
+  h += `<div class="reihe" style="margin:10px 0"><button class="knopf klein${!doppelt ? " voll" : ""}" data-dop="0">Einfache Menge</button><button class="knopf klein${doppelt ? " voll" : ""}" data-dop="1">Doppelte Menge</button></div>`;
+  const fz = fehlZeilen(r.ohne, doppelt ? 2 : 1);
+  if (Z.bohlen.length) {
+    h += `<h3>Was noch keinen Platz hat (${doppelt ? "doppelte" : "einfache"} Menge)</h3>`;
+    h += fz.length ? `<div class="tab-scroll"><table><tr><th>Pos.</th><th>Teil</th><th class="z">fehlt</th><th class="z">L × B × D</th></tr>${fz.map(x =>
+      `<tr${x.s.art === "Annahme" ? ' class="annahme"' : ""}><td>${esc(x.s.pos)}</td><td>${esc(x.s.name)}: ${esc(x.s.was)}</td><td class="z">${x.anz} von ${x.soll}</td><td class="z">${f(x.s.l,0)} × ${f(x.s.b)} × ${f(x.s.d)}</td></tr>`).join("")}</table></div>`
+      : `<p>Alles hat Platz.</p>`;
+    h += `<h3>So wird jede Bohle aufgeteilt</h3><div class="legende"><span><i style="background:var(--sp)"></i>Splint/Endriss/Fehler</span><span><i style="background:var(--kn)"></i>Kern</span><span><i style="background:var(--st)"></i>Stück</span><span><i style="background:repeating-linear-gradient(45deg,#a98a68 0 4px,#cda765 4px 6px)"></i>Stück gedreht ↻</span><span><i style="background:var(--frei)"></i>frei</span></div>`;
+    h += `<p class="mini">Bild: Breite doppelt so groß gezeichnet wie die Länge. Die Zahl im Stück ist die Position.</p>`;
+    h += Z.bohlen.map((bo, i) => bohleBild(bo, i, r, R.saege)).join("");
+    h += `<div class="info">Der Rechner probiert mehrere Arten aufzuteilen (längs durchgehend auftrennen oder erst quer kappen) und nimmt die beste (hier: ${r.strategie === "Abschnitte" ? "erst quer kappen" : r.strategie === "Bahnen" ? "längs durchgehend" : "je Bohle die bessere"}). Eine weitere Bohle rechnet nie schlechter. Unter „Zuschnitt“ rechnet er noch genauer und zeigt je Bohle die Maße zum Anzeichnen. Sicherer ist eine Bohle mehr.</div>`;
+  }
+  h += `<h3>Für Claude</h3><div class="claudebox" id="claude-erg"></div>`;
+  $("#ergebnis").innerHTML = h;
+  claudeKasten($("#claude-erg"));
+}
+/* Zeichnung einer Bohle: Umriss (abholzig schräg), Splint, Kern, nutzbare Bereiche, Stücke.
+   pre = Vorsilbe für die ids (Ergebnis und Zuschnitt stehen gleichzeitig auf der Seite), name(p) = Beschriftung des Stücks. */
+function bohleSvg(o, st, saege, pre, name) {
+  const g = bohleGeo(o, saege);
+  const L = o.l, B = g.Bmax, sk = 1000 / L, h = Math.max(60, 2 * B * sk), sy = h / B;
+  const P = pts => pts.map(([x, y]) => (x * sk).toFixed(1) + "," + (y * sy).toFixed(1)).join(" ");
+  const umriss = P([[0, g.yL(0)], [L, g.yL(L)], [L, g.yR(L)], [0, g.yR(0)]]);
+  let svg = `<svg class="bohle" viewBox="0 0 1000 ${(h + 2).toFixed(1)}" role="img" aria-label="Bohle"><defs><pattern id="schraeg${pre}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#a98a68"/><rect width="3" height="8" fill="#cda765"/></pattern><clipPath id="umriss${pre}"><polygon points="${umriss}"/></clipPath></defs><polygon class="sp" points="${umriss}"/>`;
+  if (g.k > 0) svg += `<rect class="kn" clip-path="url(#umriss${pre})" x="0" y="${((g.kc - g.k / 2) * sy).toFixed(1)}" width="1000" height="${(g.k * sy).toFixed(1)}"/>`;
+  st.forEach(s => {
+    svg += `<polygon class="fr" points="${P([[s.x, s.loA], [s.x + s.l, s.loE], [s.x + s.l, Math.max(s.hiE, s.loE)], [s.x, Math.max(s.hiA, s.loA)]])}"/>`;
+    s.teile.forEach(p => {
+      svg += `<rect class="st"${p.gedreht ? ` style="fill:url(#schraeg${pre})"` : ""} x="${(p.x * sk).toFixed(1)}" y="${(p.y * sy).toFixed(1)}" width="${(p.l * sk).toFixed(1)}" height="${(p.b * sy).toFixed(1)}"/>`;
+      if (p.l * sk > 24 && p.b * sy > 11) svg += `<text x="${((p.x + p.l / 2) * sk).toFixed(1)}" y="${((p.y + p.b / 2) * sy + 4).toFixed(1)}" font-size="${Math.min(13, p.b * sy - 1).toFixed(1)}" text-anchor="middle">${esc(name(p))}</text>`;
+    });
+  });
+  return svg + `</svg>`;
+}
+// nutzbare Fläche eines Bereichs (Trapez)
+const bereichFlaeche = s => s.l * (Math.max(0, s.hiA - s.loA) + Math.max(0, s.hiE - s.loE)) / 2;
+function bohleBild(bo, i, r, saege) {
+  const o = bohleWerte(bo);
+  if (!bohleOk(o)) return `<div class="karte"><b>Bohle ${i + 1}</b>: Maße fehlen.</div>`;
+  const st = r.streifen.filter(s => s.bohleZ === i);
+  const svg = bohleSvg(o, st, saege, "e" + i, p => DATEN.stuecke[p.zeile].pos + (p.gedreht ? " ↻" : ""));
+  const liste = [];
+  st.forEach(s => s.teile.forEach(p => liste.push(p)));
+  const gruppen = new Map();
+  liste.forEach(p => { const k = p.zeile + (p.gedreht ? "g" : ""); const g = gruppen.get(k) || { z: DATEN.stuecke[p.zeile], p, n: 0 }; g.n++; gruppen.set(k, g); });
+  const genutzt = liste.reduce((a, p) => a + p.l * p.b, 0);
+  const nutzbar = st.reduce((a, s) => a + bereichFlaeche(s), 0);
+  return `<div class="karte"><div class="kopf"><div><b>Bohle ${i + 1}</b> <span class="mini">${o.art ? ART[o.art][0] + " · " : ""}${f(o.d)} dick · ${f(o.l,0)} × ${breitText(o.b, o.b2)}${bo.notiz ? " · " + esc(bo.notiz) : ""}</span></div></div>${svg}
+    <div class="enden"><span>◂ vorn (V)</span><span>hinten ▸</span></div>
+    <div class="mini">Belegt ${nutzbar ? Math.round(genutzt / nutzbar * 100) : 0} % der nutzbaren Fläche (ohne Sägeschnitte).</div>
+    ${o.art === "seite" && liste.some(p => p.stehend) ? `<div class="warn">${liste.filter(p => p.stehend).length} Lamellen- oder Kulissenstücke liegen in diesem Seitenbrett (liegende Jahresringe). Das ist nur so, weil sie anders nicht passen. Mit einem weiteren Herz- oder Mittelbrett kommen sie dorthin.</div>` : ""}
+    ${gruppen.size ? `<ul style="margin:4px 0 0;padding-left:20px;font-size:14.5px">${[...gruppen.values()].map(g => `<li>${g.n} × Pos. ${esc(g.z.pos)} ${esc(g.z.was)} (${f(g.z.l,0)} × ${f(g.z.b)} × ${f(g.z.d)})${g.p.gedreht ? ` <span class="dreht">↻ gedreht: liegt ${f(g.p.b)} breit × ${f(g.p.d)} dick in der Bohle. Faser bleibt längs, die Jahresringe liegen anders – Maserung der sichtbaren Fläche prüfen</span>` : ""}</li>`).join("")}</ul>` : `<p class="mini">Kein Stück passt hinein.</p>`}</div>`;
+}
+
+// ---------- Zuschnitt (Henrik 03.12.: Plan je Bohle zum Anzeichnen, Schnittreihenfolge, Abhaken; dazu PDF) ----------
+const EXTRA = 40;   // weitere Reihenfolgen mit festem Zufall: gleiche Eingaben → gleicher Plan auf iPad und PC
+let planCache = { key: null, r: null };
+function zuschnittPlan(R, faktor) {
+  const key = JSON.stringify([R.liste, R.saege, faktor, DATEN.stand]);
+  if (planCache.key === key) return planCache.r;
+  const r = verteile(stueckListe(faktor), R.liste, R.saege, EXTRA);
+  r.streifen.forEach(s => s.bohleZ = R.gueltig[s.bohle].i);
+  planCache = { key, r };
+  return r;
+}
+function zeigeZuschnitt(sofort) {
+  const box = $("#zuschnitt");
+  if (!Z.bohlen.length) { box.innerHTML = `<div class="leer">Noch keine Bohle eingegeben.<br>Erst unter „Bohlen“ messen, dann steht hier der Plan.</div>`; return; }
+  if (sofort) { box.innerHTML = zuschnittHtml(); return; }
+  box.innerHTML = `<div class="ampel grau"><span class="gross">Plan wird gerechnet …</span><span class="norm">Das dauert ein bis zwei Sekunden.</span></div>`;
+  setTimeout(() => { box.innerHTML = zuschnittHtml(); }, 30);
+}
+function zuschnittHtml() {
+  const R = rechne();
+  const faktor = Z.planDoppelt ? 2 : 1;
+  const r = zuschnittPlan(R, faktor), schnell = faktor === 2 ? R.r2 : R.r1;
+  const jetzt = new Date();
+  let h = `<div class="reihe nichtdruck" style="margin:6px 0 10px">
+    <button class="knopf klein${faktor === 1 ? " voll" : ""}" data-pm="1">Einfache Menge</button>
+    <button class="knopf klein${faktor === 2 ? " voll" : ""}" data-pm="2">Doppelte Menge</button>
+    <button class="knopf klein" data-druck>PDF (drucken, sichern)</button>
+    <button class="knopf klein" data-haken-weg>Haken löschen</button></div>`;
+  h += `<p class="mini">Plan für die <b>${faktor === 2 ? "doppelte" : "einfache"}</b> Menge · Sägeblatt ${f(R.saege)} · ${jetzt.toLocaleDateString("de-DE")} ${jetzt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} · ${esc(document.querySelector("header .klein").textContent)}</p>`;
+  if (r.ohne.length) h += `<div class="ampel rot"><span class="gross">Kein Platz für ${r.ohne.length} Stücke</span><span class="norm">${r.ohne.length < schnell.ohne.length ? `Der genaue Plan bringt ${schnell.ohne.length - r.ohne.length} Stücke mehr unter als die schnelle Rechnung unter „Ergebnis“. ` : ""}Diese Stücke fehlen noch:</span><ul class="norm">${fehlZeilen(r.ohne, faktor).map(x => `<li>Pos. ${esc(x.s.pos)} ${esc(x.s.was)}: ${x.anz} von ${x.soll} (${f(x.s.l, 0)} × ${f(x.s.b)} × ${f(x.s.d)})</li>`).join("")}</ul></div>`;
+  else h += `<div class="ampel gruen"><span class="gross">✓ Alle Stücke haben einen Platz</span><span class="norm">${schnell.ohne.length ? `Die schnelle Rechnung unter „Ergebnis“ meldet noch ${schnell.ohne.length} fehlend, der genaue Plan bringt alles unter. Es gilt dieser Plan.` : "Unten je Bohle: Bild, Schnitte in Reihenfolge und Liste zum Abhaken."}</span></div>`;
+  h += `<div class="info"><b>So gehst du vor</b><ol class="schritte">
+    <li>Jede Bohle vorn mit Kreide „V“ und ihrer Nummer beschriften. Links und rechts gelten, wenn du an V stehst und auf die Bohle schaust.</li>
+    <li>Alle Linien zuerst anzeichnen, solange die Bohle ganz ist. Längen misst du ab V. Längslinien misst du ab der linken Kante an zwei Stellen und verbindest sie mit Lineal oder Schlagschnur. Sie laufen gerade zur Bohlenmitte, nicht schräg mit der Kante.</li>
+    <li>Dann in der Reihenfolge unten sägen. Das Sägeblatt läuft immer neben der Linie auf der Abfallseite.</li>
+    <li>Jedes Stück gleich mit seiner Nummer beschriften und unten abhaken. Gedrehte Stücke (↻): Maserung der sichtbaren Fläche prüfen.</li></ol></div>`;
+  Z.bohlen.forEach((bo, i) => { h += zuschnittBohle(bo, i, r, R.saege, faktor); });
+  return h;
+}
+function zuschnittBohle(bo, i, r, saege, faktor) {
+  const o = bohleWerte(bo);
+  if (!bohleOk(o)) return `<div class="karte plankarte"><b>Bohle ${i + 1}</b>: Maße fehlen, kein Plan.</div>`;
+  const g = bohleGeo(o, saege);
+  const f = (x, st) => x == null ? "–" : x.toLocaleString("de-DE", { maximumFractionDigits: st == null ? 1 : st, useGrouping: false });   // im Plan ohne Tausenderpunkt
+  const st = r.streifen.filter(s => s.bohleZ === i && s.teile.length).sort((a, b) => (a.x - b.x) || (a.y - b.y));
+  const kopf = `<div class="kopf"><div><b>Bohle ${i + 1}</b> <span class="mini">${o.art ? ART[o.art][0] + " · " : ""}${f(o.d)} dick · ${f(o.l, 0)} lang · ${breitText(o.b, o.b2)} breit${bo.notiz ? " · " + esc(bo.notiz) : ""}</span></div></div>`;
+  if (!st.length) return `<div class="karte plankarte">${kopf}<p>Diese Bohle wird für den Plan nicht gebraucht.</p></div>`;
+  // Nummern: Bereich für Bereich, Abschnitt für Abschnitt, Bahn für Bahn, von vorn nach hinten
+  const nummer = new Map(); let nr = 0;
+  const bahnenVon = s => s.abschnitte.length ? s.abschnitte.slice().sort((a, b) => a.x - b.x).map(ab => ab.bahnen) : [s.bahnen];
+  st.forEach(s => bahnenVon(s).forEach(bahnen => bahnen.forEach(ba => ba.teile.slice().sort((a, b) => a.x - b.x).forEach(p => nummer.set(p.id, ++nr)))));
+  const q = (y, x) => y - g.yL(x);                         // Abstand von der linken Kante an der Stelle x
+  // Zwei Längslinien ab linker Kante; abholzig an zwei Stellen gemessen (vorn → hinten), weil die Kante schräg läuft
+  const linien = (y1, y2, xa, xe) => {
+    const a1 = q(y1, xa), e1 = q(y1, xe), a2 = q(y2, xa), e2 = q(y2, xe);
+    if (Math.abs(a1 - e1) < 0.05 && Math.abs(a2 - e2) < 0.05) return `Linien bei <b>${f(a1)}</b> und <b>${f(a2)}</b> ab linker Kante`;
+    return `Linien ab linker Kante, gemessen bei ${f(xa, 0)} → bei ${f(xe, 0)} ab V: <b>${f(a1)} → ${f(e1)}</b> und <b>${f(a2)} → ${f(e2)}</b>`;
+  };
+  const liegend = p => p.stehend && o.art === "seite" ? ` <span class="dreht">Seitenbrett: liegende Jahresringe – nur hier, weil es sonst nicht passt</span>` : "";
+  const stueck = p => { const z = DATEN.stuecke[p.zeile]; return `<span class="nr">${nummer.get(p.id)}</span> Pos. ${esc(z.pos)} ${esc(z.was)}: ${f(p.l, 0)} lang${p.gedreht ? ` <span class="dreht">↻ gedreht (liegt ${f(p.b)} breit × ${f(p.d)} dick)</span>` : ""}${liegend(p)}`; };
+  const schritte = [];
+  const x0 = o.endeVorn || 0, x1 = o.l - (o.endeHinten || 0), fl = o.fehlerLaenge || 0;
+  if (x0 > 0) schritte.push(`Vorn kappen bei <b>${f(x0, 0)}</b> ab V (Endriss).`);
+  if (fl > 0 && o.fehlerAb == null) schritte.push(`Hinten kappen bei <b>${f(x1 - fl, 0)}</b> ab V (Endriss und Fehler).`);
+  else if (o.endeHinten > 0) schritte.push(`Hinten kappen bei <b>${f(x1, 0)}</b> ab V (Endriss).`);
+  if (fl > 0 && o.fehlerAb != null) schritte.push(`Fehler herausschneiden: kappen bei <b>${f(o.fehlerAb, 0)}</b> und bei <b>${f(o.fehlerAb + Math.max(fl, saege), 0)}</b> ab V.`);
+  if (g.k > 0) schritte.push(`Kernstreifen herausschneiden: ${linien(g.kc - g.k / 2, g.kc + g.k / 2, x0, x1)}. Dazwischen ist Abfall.`);
+  let teil = 0;
+  st.forEach(s => {
+    teil++;
+    const seite = g.k > 0 ? ((s.loA + s.hiA) / 2 < g.kc ? " links vom Kern" : " rechts vom Kern") : "";
+    const lage = fl > 0 && o.fehlerAb != null ? (s.x < o.fehlerAb ? ", vor dem Fehler" : ", hinter dem Fehler") : "";
+    const titel = `<b>Teil ${teil}${seite}${lage}</b>`;
+    const bahnZeile = (ba, j) => { const xa = Math.min(...ba.teile.map(p => p.x)), xe = Math.max(...ba.teile.map(p => p.x + p.l)); return `<li>Bahn ${j + 1}, ${f(ba.b)} breit: ${linien(ba.y, ba.y + ba.b, xa, xe)}. Dann ablängen:<ul>${ba.teile.slice().sort((a, b) => a.x - b.x).map(p => `<li>${stueck(p)}: von <b>${f(p.x, 0)}</b> bis <b>${f(p.x + p.l, 0)}</b> ab V</li>`).join("")}</ul></li>`; };
+    if (s.abschnitte.length) {
+      const abs = s.abschnitte.slice().sort((a, b) => a.x - b.x);
+      schritte.push(`${titel}: erst quer kappen, dann jeden Abschnitt längs auftrennen.<ul>${abs.map((ab, k) => `<li>Abschnitt ${String.fromCharCode(65 + k)}: von <b>${f(ab.x, 0)}</b> bis <b>${f(ab.x + ab.l, 0)}</b> ab V<ul>${ab.bahnen.map((ba, j) => bahnZeile(ba, j)).join("")}</ul></li>`).join("")}</ul>`);
+    } else {
+      schritte.push(`${titel}: längs in Bahnen auftrennen, dann ablängen. Splint und Waldkante fallen mit den äußeren Linien weg.<ul>${s.bahnen.map((ba, j) => bahnZeile(ba, j)).join("")}</ul>`);
+    }
+  });
+  const alle = st.flatMap(s => s.teile).sort((a, b) => nummer.get(a.id) - nummer.get(b.id));
+  const hk = p => [i, p.zeile, Math.round(p.x), Math.round(p.y), p.gedreht ? 1 : 0, faktor].join("|");
+  const svg = bohleSvg(o, st, saege, "z" + i, p => String(nummer.get(p.id)) + (p.gedreht ? "↻" : ""));
+  return `<div class="karte plankarte">${kopf}${svg}<div class="enden"><span>◂ vorn (V)</span><span>hinten ▸</span></div>
+    <p class="mini">Zahl im Stück = Nummer unten. Grau = Kern, hell = Splint und Rest.</p>
+    <h3>Sägen in dieser Reihenfolge</h3><ol class="schritte">${schritte.map(x => `<li>${x}</li>`).join("")}</ol>
+    <h3>Abhaken</h3><ul class="haken">${alle.map(p => { const z = DATEN.stuecke[p.zeile], k = hk(p), ok = !!Z.haken[k];
+      return `<li class="${ok ? "ok" : ""}"><input type="checkbox" data-hk="${esc(k)}"${ok ? " checked" : ""} aria-label="Stück ${nummer.get(p.id)} erledigt"><span><span class="nr">${nummer.get(p.id)}</span> Pos. ${esc(z.pos)} ${esc(z.name)}: ${esc(z.was)} · ${f(z.l, 0)} × ${f(z.b)} × ${f(z.d)}${p.gedreht ? " · ↻" : ""}${p.stehend && o.art === "seite" ? " · liegende Jahresringe" : ""}</span></li>`; }).join("")}</ul></div>`;
+}
+// ---------- PDF ohne Bibliothek (Henrik 03.12.: „pdf drucken geht am ipad nicht der knopf“) ----------
+// In der Home-Bildschirm-App druckt iPadOS nicht (window.print bleibt ohne Wirkung). Darum baut der Rechner das PDF selbst
+// aus derselben Zuschnitt-Ansicht und gibt es ans Teilen-Menü („Drucken“, „In Dateien sichern“). Schrift: Helvetica (WinAnsi).
+const PDF_W = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const PDF_WB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const PDF_SONST = { "ä": [556, 556], "ö": [556, 611], "ü": [556, 611], "Ä": [667, 722], "Ö": [778, 778], "Ü": [722, 722], "ß": [611, 611], "×": [584, 584], "–": [556, 556], "—": [1000, 1000], "„": [333, 500], "“": [333, 500], "”": [333, 500], "‚": [222, 278], "‘": [222, 278], "’": [222, 278], "·": [278, 278], "°": [400, 400], "é": [556, 556], "…": [1000, 1000] };
+const WINANSI = { "€": 128, "‚": 130, "„": 132, "…": 133, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151 };
+// Zeichen, die Helvetica nicht hat, ersetzen
+const pdfZeichen = s => s.replace(/→/g, "->").replace(/↻/g, "*").replace(/[◂▸✓✗◐✂︎]/g, "").replace(/[   ]/g, " ");
+function pdfBreite(s, fett, gr) {
+  let w = 0;
+  for (const ch of s) { const c = ch.charCodeAt(0); w += c >= 32 && c <= 126 ? (fett ? PDF_WB : PDF_W)[c - 32] : (PDF_SONST[ch] ? PDF_SONST[ch][fett ? 1 : 0] : 556); }
+  return w * gr / 1000;
+}
+function pdfStr(s) {
+  let o = "(";
+  for (const ch of s) {
+    let c = WINANSI[ch] || ch.charCodeAt(0);
+    if (c > 255) c = 63;   // „?“ für Unbekanntes
+    if (ch === "(" || ch === ")" || ch === "\\") o += "\\" + ch;
+    else if (c < 32 || c > 126) o += "\\" + c.toString(8).padStart(3, "0");
+    else o += ch;
+  }
+  return o + ")";
+}
+function MiniPdf(titel) {
+  const W = 595.28, H = 841.89, R = 40, seiten = [];
+  let s = null;
+  const p = {
+    W, H, R, breite: W - 2 * R, y: 0,
+    neueSeite() { s = []; seiten.push(s); p.y = H - R; },
+    platz(h) { if (p.y - h < R + 12) p.neueSeite(); },
+    op(x) { s.push(x); },
+    text(x, y, t, fett, gr, farbe) { s.push(`BT /${fett ? "F2" : "F1"} ${gr.toFixed(2)} Tf ${farbe || "0 0 0"} rg ${x.toFixed(2)} ${y.toFixed(2)} Td ${pdfStr(t)} Tj ET`); },
+    fertig() {
+      const n = seiten.length;
+      seiten.forEach((ss, i) => { const t = `${titel} · Seite ${i + 1} von ${n}`; ss.push(`BT /F1 7.5 Tf 0.45 0.43 0.40 rg ${(W - R - pdfBreite(t, false, 7.5)).toFixed(2)} 22 Td ${pdfStr(t)} Tj ET`); });
+      let out = "%PDF-1.4\n";
+      const off = [];
+      const obj = (nr, body) => { off[nr] = out.length; out += nr + " 0 obj\n" + body + "\nendobj\n"; };
+      obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+      obj(2, `<< /Type /Pages /Kids [${seiten.map((_, i) => (5 + 2 * i) + " 0 R").join(" ")}] /Count ${n} >>`);
+      obj(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+      obj(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+      seiten.forEach((ss, i) => {
+        obj(5 + 2 * i, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + 2 * i} 0 R >>`);
+        const inhalt = ss.join("\n");
+        obj(6 + 2 * i, `<< /Length ${inhalt.length} >>\nstream\n${inhalt}\nendstream`);
+      });
+      const xref = out.length, anz = 4 + 2 * n;
+      out += `xref\n0 ${anz + 1}\n0000000000 65535 f \n` + off.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join("");
+      out += `trailer\n<< /Size ${anz + 1} /Root 1 0 R /Info << /Title ${pdfStr(titel)} >> >>\nstartxref\n${xref}\n%%EOF\n`;
+      return out;
+    }
+  };
+  p.neueSeite();
+  return p;
+}
+// Fließtext mit fetten Stellen, umbrochen auf die Breite
+function pdfAbsatz(pdf, teile, x, br, gr, zh, farbe) {
+  const woerter = [];
+  teile.forEach(t => pdfZeichen(t.t).split(/(\s+)/).forEach(w => { if (w) woerter.push({ t: /^\s+$/.test(w) ? " " : w, fett: t.fett }); }));
+  const zeilen = []; let z = [], w = 0;
+  for (const wo of woerter) {
+    if (wo.t === " ") { if (z.length && z[z.length - 1].t !== " ") { z.push(wo); w += pdfBreite(" ", wo.fett, gr); } continue; }
+    const ww = pdfBreite(wo.t, wo.fett, gr);
+    const klebt = /^[.,;:!?)]/.test(wo.t) && z.length && z[z.length - 1].t !== " ";   // Satzzeichen nie allein in die nächste Zeile
+    if (z.length && w + ww > br * 0.97 && !klebt) { while (z.length && z[z.length - 1].t === " ") z.pop(); zeilen.push(z); z = []; w = 0; }
+    z.push(wo); w += ww;
+  }
+  while (z.length && z[z.length - 1].t === " ") z.pop();
+  if (z.length) zeilen.push(z);
+  for (const zl of zeilen) {
+    pdf.platz(zh); pdf.y -= zh;
+    let xx = x;
+    for (const t of zl) { if (t.t !== " ") pdf.text(xx, pdf.y, t.t, t.fett, gr, farbe); xx += pdfBreite(t.t, t.fett, gr); }
+  }
+}
+// Inline-Text eines Elements (ohne Unterlisten und Zeichnungen), fett bei <b>, Nummern als [n]
+function pdfTeile(el, fett, aus) {
+  const out = aus || [];
+  for (const k of el.childNodes) {
+    if (k.nodeType === 3) { out.push({ t: k.textContent, fett }); continue; }
+    if (k.nodeType !== 1) continue;
+    const tag = k.tagName.toUpperCase();
+    if (["UL", "OL", "SVG", "INPUT", "BUTTON"].includes(tag)) continue;
+    if (k.classList.contains("nr")) { out.push({ t: " [" + k.textContent + "] ", fett: true }); continue; }
+    pdfTeile(k, fett || tag === "B" || tag === "STRONG" || k.classList.contains("dreht") || k.classList.contains("gross"), out);
+  }
+  return out;
+}
+function pdfListe(pdf, el, x, br) {
+  const ol = el.tagName.toUpperCase() === "OL", haken = el.classList.contains("haken");
+  let i = 0;
+  for (const li of el.children) {
+    i++;
+    const ein = haken ? 16 : 14, gr = 9.5, zh = 12.5;
+    pdf.platz(zh);
+    const grund = pdf.y - zh;
+    if (haken) {
+      pdf.op(`0.3 0.3 0.3 RG 0.7 w ${x.toFixed(2)} ${(grund - 1.5).toFixed(2)} 9 9 re S`);
+      const cb = li.querySelector("input");
+      if (cb && cb.checked) pdf.op(`0 0 0 RG 1.2 w ${(x + 1.8).toFixed(2)} ${(grund + 3).toFixed(2)} m ${(x + 3.8).toFixed(2)} ${(grund + 0.5).toFixed(2)} l ${(x + 7.5).toFixed(2)} ${(grund + 6).toFixed(2)} l S`);
+    } else pdf.text(x, grund, ol ? i + "." : "–", ol, gr);
+    pdfAbsatz(pdf, pdfTeile(li, false), x + ein, br - ein, gr, zh);
+    for (const sub of li.children) if (["UL", "OL"].includes(sub.tagName.toUpperCase())) pdfListe(pdf, sub, x + ein, br - ein);
+    pdf.y -= haken ? 3 : 1.5;
+  }
+}
+// SVG-Bild der Bohle als Vektorzeichnung ins PDF
+function pdfZeichnung(pdf, svg, x, br) {
+  const vb = svg.getAttribute("viewBox").split(/\s+/).map(Number), s = br / vb[2], h = vb[3] * s;
+  pdf.platz(h + 6);
+  const oben = pdf.y - 3;
+  const P = (px, py) => `${(x + px * s).toFixed(2)} ${(oben - py * s).toFixed(2)}`;
+  const pfad = el => el.getAttribute("points").trim().split(/\s+/).map((q, i) => { const [a, b] = q.split(",").map(Number); return P(a, b) + (i ? " l" : " m"); }).join(" ") + " h";
+  let umriss = "";
+  for (const el of svg.querySelectorAll("polygon, rect, text")) {
+    if (el.closest("defs") || el.closest("clipPath")) continue;
+    const c = el.getAttribute("class"), tag = el.tagName.toLowerCase();
+    if (tag === "polygon") {
+      const pf = pfad(el);
+      if (c === "sp") { umriss = pf; pdf.op(`0.914 0.863 0.788 rg 0.46 0.44 0.42 RG 0.8 w ${pf} B`); }
+      else pdf.op(`1 1 1 rg 0.46 0.44 0.42 RG 0.4 w ${pf} B`);
+    } else if (tag === "rect") {
+      const rx = +el.getAttribute("x"), ry = +el.getAttribute("y"), rw = +el.getAttribute("width"), rh = +el.getAttribute("height");
+      const re = `${P(rx, ry + rh)} ${(rw * s).toFixed(2)} ${(rh * s).toFixed(2)} re`;
+      if (c === "kn") pdf.op(`q ${umriss} W n 0.60 0.58 0.55 rg ${re} f Q`);
+      else pdf.op(`${el.getAttribute("style") ? "0.80 0.65 0.40" : "0.66 0.54 0.41"} rg 1 1 1 RG 0.5 w ${re} B`);
+    } else if (tag === "text") {
+      const t = pdfZeichen(el.textContent), gr = Math.max(5, +el.getAttribute("font-size") * s);
+      pdf.text(x + +el.getAttribute("x") * s - pdfBreite(t, true, gr) / 2, oben - +el.getAttribute("y") * s, t, true, gr);
+    }
+  }
+  pdf.y = oben - h - 3;
+}
+function pdfBlock(pdf, el, x, br) {
+  for (const k of el.children) {
+    const c = k.classList, tag = k.tagName.toUpperCase();
+    if (c.contains("nichtdruck")) continue;
+    if (c.contains("plankarte")) { pdf.neueSeite(); pdfBlock(pdf, k, x, br); continue; }   // jede Bohle auf eine neue Seite
+    if (tag === "SVG") { pdfZeichnung(pdf, k, x, br); continue; }
+    if (tag === "OL" || tag === "UL") { pdfListe(pdf, k, x + 4, br - 4); continue; }
+    if (tag === "H3") { pdf.y -= 7; pdfAbsatz(pdf, [{ t: k.textContent.toUpperCase(), fett: true }], x, br, 8.5, 11, "0.55 0.43 0.31"); continue; }
+    if (c.contains("enden")) { pdf.platz(10); pdf.y -= 9; pdf.text(x, pdf.y, "vorn (V)", false, 8); pdf.text(x + br - pdfBreite("hinten", false, 8), pdf.y, "hinten", false, 8); continue; }
+    if (c.contains("kopf")) { pdfAbsatz(pdf, pdfTeile(k, false), x, br, 12, 16); continue; }
+    if (c.contains("ampel") || c.contains("info") || c.contains("warn")) {
+      pdf.y -= 5;
+      for (const t of k.children) {
+        if (["UL", "OL"].includes(t.tagName.toUpperCase())) pdfListe(pdf, t, x + 4, br - 4);
+        else pdfAbsatz(pdf, pdfTeile(t, t.classList.contains("gross") || t.tagName.toUpperCase() === "B"), x, br, t.classList.contains("gross") ? 11.5 : 9.5, t.classList.contains("gross") ? 15 : 12.5);
+      }
+      pdf.y -= 3; continue;
+    }
+    const klein = c.contains("mini");
+    pdfAbsatz(pdf, pdfTeile(k, false), x, br, klein ? 8.5 : 9.5, klein ? 11 : 12.5, klein ? "0.35 0.33 0.30" : null);
+  }
+}
+const TITEL_PLAN = "Zuschnittplan Nussbaum";
+function zuschnittPdf() {
+  const box = document.createElement("div");
+  box.innerHTML = zuschnittHtml();
+  const pdf = MiniPdf(TITEL_PLAN);
+  pdfAbsatz(pdf, [{ t: TITEL_PLAN, fett: true }], pdf.R, pdf.breite, 17, 20);
+  pdf.y -= 4;
+  pdfBlock(pdf, box, pdf.R, pdf.breite);
+  return pdf.fertig();
+}
+async function planTeilen() {
+  const jetzt = new Date(), zwei = v => String(v).padStart(2, "0");
+  const name = `Zuschnittplan_Bohlen_${jetzt.getFullYear()}-${zwei(jetzt.getMonth() + 1)}-${zwei(jetzt.getDate())}_${zwei(jetzt.getHours())}${zwei(jetzt.getMinutes())}.pdf`;
+  const datei = new File([zuschnittPdf()], name, { type: "application/pdf" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [datei] })) { await navigator.share({ files: [datei], title: name }); return; }
+  } catch (err) { if (err.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(datei); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function zeigeKurz(R) {
+  $("#kurz").innerHTML = ampelText(R);
+}
+
+// ---------- Anzeigen: Bedarf ----------
+function zeigeBedarf() {
+  const g = { dick: [], mittel: [], duenn: [] };
+  DATEN.stuecke.forEach(s => g[gruppeVon(s.d)].push(s));
+  let h = `<p>Stand: ${esc(DATEN.stand_liste)} (Grobzuschnitt-Liste der App). Maße = Stück, das aus der Bohle gesägt wird, vor dem Hobeln.${DATEN.stuecke.some(s => s.art === "Annahme") ? " Gelb = Annahme, noch offen." : " Alle Maße sind entschieden."}</p>`;
+  h += `<div class="info">Massivholz zusammen <b>${f(DATEN.volumen_m3, 3)} m³</b> ohne Verschnitt, Kern und Splint. Mit doppelter Menge rund <b>${f(DATEN.volumen_m3 * 2, 2)} m³</b>. Furnier <b>${f(DATEN.furnier_m2, 2)} m²</b> Streifen.</div>`;
+  for (const k of ["dick","mittel","duenn"]) {
+    if (!g[k].length) continue;
+    const vol = g[k].reduce((a, s) => a + s.n * s.l * s.b * s.d, 0);
+    const maxD = Math.max(...g[k].map(s => s.d)), maxL = Math.max(...g[k].map(s => s.l));
+    h += `<h3>${GRUPPE[k]}</h3><p class="mini">Mindestens ${f(maxD)} dick, längstes Stück ${f(maxL,0)}, zusammen ${m3(vol * 1)} m³ (doppelt ${m3(vol * 2)} m³).</p>`;
+    h += `<div class="tab-scroll"><table><tr><th>Pos.</th><th>Teil</th><th class="z">St.</th><th class="z">L × B × D</th></tr>${g[k].sort((a, b) => b.d - a.d || b.l - a.l).map(s =>
+      `<tr${s.art === "Annahme" ? ' class="annahme"' : ""}><td>${esc(s.pos)}</td><td>${esc(s.name)}: ${esc(s.was)}<div class="mini">${esc(s.wie)}${s.offen ? " · <b>" + esc(s.offen) + "</b>" : ""}</div></td><td class="z">${s.n}</td><td class="z">${f(s.l,0)} × ${f(s.b)} × ${f(s.d)}</td></tr>`).join("")}</table></div>`;
+  }
+  h += `<h3>Furnier</h3><div class="tab-scroll"><table><tr><th>Pos.</th><th>Teil</th><th class="z">St.</th><th class="z">L × B</th></tr>${DATEN.furnier.map(s =>
+    `<tr><td>${esc(s.pos)}</td><td>${esc(s.name)}: ${esc(s.was)}</td><td class="z">${s.n}</td><td class="z">${f(s.l)} × ${f(s.b, 2)}</td></tr>`).join("")}</table></div>`;
+  if (DATEN.nicht.length) h += `<h3>Nicht eingerechnet</h3><ul>${DATEN.nicht.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+  $("#bedarf").innerHTML = h;
+}
+
+// ---------- Mehr ----------
+const EFELDER = [["saege","Sägeblatt","mm, je Schnitt; Startwert 4,5"],["ende","Endriss Startwert","mm, für neue Bohlen je Ende"],["fzug","Furnier: Zugabe je Schnitt","mm zum Fügen; Startwert 0"]];
+function zeigeMehr() {
+  claudeKasten($("#claude-mehr"));
+  $("#einst").innerHTML = EFELDER.map(([k, t, h]) => `<div class="feld"><label for="e${k}">${t}</label><input id="e${k}" data-e="${k}" inputmode="decimal" value="${esc(Z.einst[k])}"><div class="h">${h}</div></div>`).join("");
+  $("#hilfe").innerHTML = `
+  <p><b>Bohle eingeben.</b> Du machst: „＋ Bohle eingeben“, Maße eintippen. Dann passiert: Der Rechner zieht Splint, Kern und Endrisse ab und verteilt sofort alle Stücke aus der Liste. Oben siehst du, ob es reicht.</p>
+  <p><b>Brettart.</b> Herzbrett = Markröhre in der Mitte. Mittelbrett = daneben, stehende Jahresringe. Seitenbrett = außen, liegende Jahresringe und meist mehr Splint. Bei jeder Brettart kannst du einen Kernstreifen eintragen, der rauskommt, und mit „Kern liegt bei“ sagen, wo er liegt. Lamellen und Kulisse brauchen stehende Jahresringe: Der Rechner legt sie zuerst ins Herz- oder Mittelbrett, ins Seitenbrett nur, wenn es anders nicht passt, und zeigt das dann an.</p>
+  <p><b>Abholzig.</b> Ist die Bohle hinten schmaler oder breiter als vorn, trag beide Breiten ein. Der Rechner nimmt an, dass beide Kanten gleichmäßig schräg laufen, und zieht den Splint als gleich breiten Streifen an der schrägen Kante ab. Die Stücke liegen trotzdem immer gerade in Faserrichtung. Beim Furnier genauso: nutzbare Breite vorn und hinten.</p>
+  <p><b>Zuschnitt.</b> Du machst: unten „Zuschnitt“ antippen. Dann passiert: Der Rechner rechnet genauer als beim Ergebnis und zeigt je Bohle ein Bild, die Schnitte in der Reihenfolge mit allen Maßen (Längen ab V, quer ab der linken Kante) und eine Liste zum Abhaken. „PDF (drucken, sichern)“ macht aus dem Plan ein PDF und öffnet das Teilen-Menü: dort „Drucken“ oder „In Dateien sichern“. Das geht auch ohne Internet.</p>
+  <p><b>Viele gleiche Bohlen.</b> Du machst: bei einer Bohle „Gleiche Bohle noch mal“. Dann passiert: eine Kopie mit denselben Maßen, du änderst nur, was anders ist.</p>
+  <p><b>Ergebnis lesen.</b> Grün = reicht auch doppelt. Gelb = reicht einmal, für die doppelte Menge fehlt noch etwas. Rot = reicht nicht. Darunter steht, welche Stücke noch keinen Platz haben, und je Bohle ein Bild, wo welches Stück liegt (Zahl = Position). Danach kannst du mit Kreide anzeichnen.</p>
+  <p><b>Wie verteilt wird.</b> Die Faser läuft immer längs. Ein Stück kommt nur in eine Bohle, die mindestens so dick ist. Die dicksten Stücke kommen zuerst dran, jeweils in die dünnste Bohle, die reicht. Zwischen den Stücken liegt je ein Sägeschnitt. Ein Ast oder Riss mitten in der Bohle („Fehler beginnt bei“) teilt sie in zwei Teile. Anleimer, Kante und Steg dürfen gedreht liegen (Breite und Dicke getauscht), aber nur, wenn es anders nicht passt. Die Faser bleibt längs, nur die Jahresringe liegen anders: Solche Stücke sind mit ↻ markiert, dort die Maserung der sichtbaren Fläche prüfen. Auftrennen in der Dicke rechnet der Rechner nicht ein. Wenn es geht, ist das zusätzliches Holz.</p>
+  ${DATEN.stuecke.some(s => s.art === "Annahme") ? "<p><b>Gelbe Zeilen</b> im Bedarf sind Annahmen auf der sicheren Seite. Sie werden genauer, wenn die offenen Punkte entschieden sind.</p>" : ""}`;
+  if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => $("#persist").textContent = "Speicher geschützt: " + (p ? "ja" : "nein (Sicherung speichern empfohlen)")).catch(() => {});
+}
+
+// ---------- Alles ----------
+function zeigeAlles() {
+  const R = rechne();
+  zeigeKurz(R); zeigeBohlen(R); zeigePakete(R); zeigeErgebnis(R);
+}
+
+// ---------- Ereignisse ----------
+document.querySelector("nav").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("an", x === b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("an", s.id === "s-" + b.dataset.s));
+  if (b.dataset.s === "ergebnis") zeigeErgebnis(rechne());
+  if (b.dataset.s === "zuschnitt") zeigeZuschnitt();
+  window.scrollTo(0, 0);
+});
+$("#neu-bohle").onclick = () => neueBohle();
+$("#neu-paket").onclick = () => { const p = { id: Date.now() + Math.random(), l: "", b: "", b2: "", n: "", d: "", notiz: "" }; Z.pakete.push(p); Z.offen = p.id; speichern(); zeigeAlles(); };
+let eingabeTimer = null;
+function liveRechnen() { clearTimeout(eingabeTimer); eingabeTimer = setTimeout(() => { const R = rechne(); zeigeKurz(R); $("#furnier-kurz").innerHTML = furnierAmpel(R);
+  document.querySelectorAll("#bohlen-liste .karte").forEach(k => { const i = +k.dataset.i, pl = k.querySelector(".pill"); if (pl) pl.textContent = R.r1.streifen.filter(s => s.bohleZ === i).reduce((a, s) => a + s.teile.length, 0) + " Stück drin"; }); }, 300); }
+$("#bohlen-liste").addEventListener("input", e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const karte = e.target.closest(".karte"), i = +karte.dataset.i; Z.bohlen[i][k] = e.target.value; speichern(); liveRechnen();
+  karte.querySelector(".zus").innerHTML = zusText(Z.bohlen[i]);
+});
+$("#pakete-liste").addEventListener("input", e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const i = +e.target.closest(".karte").dataset.i; Z.pakete[i][k] = e.target.value; speichern(); liveRechnen();
+});
+let undoDaten = null, undoTimer = null;
+function undo(text, wieder) {
+  undoDaten = wieder; $("#undo-text").textContent = text; $("#undo").style.display = "flex";
+  clearTimeout(undoTimer); undoTimer = setTimeout(() => { $("#undo").style.display = "none"; undoDaten = null; }, 10000);
+}
+$("#undo-k").onclick = () => { if (undoDaten) undoDaten(); $("#undo").style.display = "none"; undoDaten = null; speichern(); zeigeAlles(); zeigeMehr(); if ($("#s-zuschnitt").classList.contains("an")) zeigeZuschnitt(true); };
+$("#bohlen-liste").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const i = +b.closest(".karte").dataset.i, bo = Z.bohlen[i];
+  if (b.dataset.a === "auf") { Z.offen = Z.offen === bo.id ? null : bo.id; zeigeAlles(); }
+  if (b.dataset.a === "kopie") { neueBohle(Object.assign({}, bo, { notiz: "" })); }
+  if (b.dataset.a === "art") { bo.art = bo.art === b.dataset.v ? "" : b.dataset.v; speichern(); zeigeAlles(); }
+  if (b.dataset.a === "weg") { Z.bohlen.splice(i, 1); speichern(); zeigeAlles(); undo(`Bohle ${i + 1} gelöscht`, () => Z.bohlen.splice(i, 0, bo)); }
+});
+$("#pakete-liste").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const i = +b.closest(".karte").dataset.i, p = Z.pakete[i];
+  if (b.dataset.a === "auf") { Z.offen = Z.offen === p.id ? null : p.id; zeigeAlles(); }
+  if (b.dataset.a === "weg") { Z.pakete.splice(i, 1); speichern(); zeigeAlles(); undo(`Paket ${i + 1} gelöscht`, () => Z.pakete.splice(i, 0, p)); }
+});
+$("#ergebnis").addEventListener("click", e => { const b = e.target.closest("button[data-dop]"); if (!b) return; Z.zeigeDoppelt = b.dataset.dop === "1"; zeigeErgebnis(rechne()); });
+$("#zuschnitt").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pm) { Z.planDoppelt = b.dataset.pm === "2"; zeigeZuschnitt(); }
+  if (b.hasAttribute("data-druck")) planTeilen();
+  if (b.hasAttribute("data-haken-weg")) { const alt = Z.haken; Z.haken = {}; speichern(); zeigeZuschnitt(true); undo("Haken gelöscht", () => { Z.haken = alt; }); }
+});
+$("#zuschnitt").addEventListener("change", e => {
+  const k = e.target.dataset.hk; if (!k) return;
+  if (e.target.checked) Z.haken[k] = 1; else delete Z.haken[k];
+  e.target.closest("li").classList.toggle("ok", e.target.checked); speichern();
+});
+$("#einst").addEventListener("input", e => { const k = e.target.dataset.e; if (!k) return; Z.einst[k] = e.target.value; speichern(); liveRechnen(); });
+// ---------- Für Claude kopieren (Henrik 02.12.: Werte im Chat einfügen, Claude rechnet nach) ----------
+function claudeText() {
+  const R = rechne();
+  const jetzt = new Date();
+  const z = (v) => (v === "" || v == null) ? "–" : String(v).replace(".", ",");
+  const L = [];
+  L.push("HOLZKAUF-RECHNER – Werte für Claude");
+  L.push("Stand " + jetzt.toLocaleDateString("de-DE") + " " + jetzt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " · " + document.querySelector("header .klein").textContent);
+  L.push("Einstellungen: Sägeblatt " + z(Z.einst.saege) + " · Endriss-Startwert " + z(Z.einst.ende) + " · Furnier-Zugabe " + z(Z.einst.fzug));
+  const n1 = R.r1.ohne.length, n2 = R.r2.ohne.length;
+  L.push("Ergebnis Massivholz: " + (!Z.bohlen.length ? "keine Bohle eingegeben" : (!n1 && !n2) ? "GRÜN – reicht auch doppelt" : !n1 ? "GELB – reicht einfach, doppelt fehlen " + n2 + " Stück" : "ROT – es fehlen " + n1 + " Stück (doppelt " + n2 + ")"));
+  L.push("Ergebnis Furnier: " + (!R.pk.length ? "kein vollständiges Paket" : R.rf.ohne.length ? "ROT – es fehlen " + R.rf.ohne.length + " Streifen" : "GRÜN – reicht"));
+  L.push("");
+  L.push("BOHLEN (mm: Brettart | Dicke × Länge × Breite vorn–hinten | Splint links/rechts | Kernstreifen @ Kernmitte ab links | Endriss vorn/hinten | Fehler Länge ab vorn)");
+  if (!Z.bohlen.length) L.push("– keine –");
+  Z.bohlen.forEach((bo, i) => {
+    const drin = R.r1.streifen.filter(s => s.bohleZ === i).reduce((a, s) => a + s.teile.length, 0);
+    L.push("B" + (i + 1) + ": " + (ART[bo.art] ? ART[bo.art][0] : "Art offen") + " | " + z(bo.d) + " × " + z(bo.l) + " × " + z(bo.b) + (zahl(bo.b2) > 0 ? "–" + z(bo.b2) : "") + " | Splint " + z(bo.splintL) + "/" + z(bo.splintR) +
+      " | Kern " + z(bo.kern) + (bo.kernMitte ? " @ " + z(bo.kernMitte) : "") + " | Endriss " + z(bo.endeVorn) + "/" + z(bo.endeHinten) +
+      " | Fehler " + z(bo.fehlerLaenge) + (bo.fehlerAb ? " ab " + z(bo.fehlerAb) : "") + " | drin " + drin + " Stück" + (bo.notiz ? " | Notiz: " + bo.notiz : ""));
+  });
+  L.push("");
+  L.push("FURNIER (mm: Blattlänge × nutzbare Breite vorn–hinten | Blätter | Dicke)");
+  if (!Z.pakete.length) L.push("– keine –");
+  Z.pakete.forEach((p, i) => L.push("P" + (i + 1) + ": " + z(p.l) + " × " + z(p.b) + (zahl(p.b2) > 0 ? "–" + z(p.b2) : "") + " | " + z(p.n) + " Blätter | Dicke " + z(p.d) + (p.notiz ? " | Notiz: " + p.notiz : "")));
+  const fehlt = (ohne, faktor) => fehlZeilen(ohne, faktor).map(x => "  Pos. " + x.s.pos + " " + x.s.was + ": " + x.anz + " von " + x.soll + " (" + f(x.s.l, 0) + " × " + f(x.s.b) + " × " + f(x.s.d) + ")");
+  if (Z.bohlen.length && n1) { L.push(""); L.push("FEHLT (einfache Menge):"); L.push(...fehlt(R.r1.ohne, 1)); }
+  if (Z.bohlen.length && n2 && !n1) { L.push(""); L.push("FEHLT für die doppelte Menge:"); L.push(...fehlt(R.r2.ohne, 2)); }
+  if (R.pk.length && R.rf.ohne.length) {
+    const m = new Map(); R.rf.ohne.forEach(p => m.set(p.zeile, (m.get(p.zeile) || 0) + 1));
+    L.push(""); L.push("FURNIER FEHLT:");
+    [...m.entries()].forEach(([zl, a]) => { const s = DATEN.furnier[zl]; L.push("  Pos. " + s.pos + " " + s.was + ": " + a + " von " + s.n + " (" + f(s.l) + " × " + f(s.b) + ")"); });
+  }
+  L.push("");
+  L.push("DATEN (für Claude zum genauen Nachrechnen, bitte mitkopieren):");
+  L.push(JSON.stringify({ art: "holzkauf_nussbaum", version: 1, bohlen: Z.bohlen.map(b => { const o = Object.assign({}, b); delete o.id; return o; }), pakete: Z.pakete.map(p => { const o = Object.assign({}, p); delete o.id; return o; }), einst: Z.einst }));
+  return L.join("\n");
+}
+function claudeKasten(el) {
+  if (!el) return;
+  el.innerHTML = `<p style="margin-top:0"><b>Du machst:</b> „Für Claude kopieren“ antippen, dann im Chat mit Claude lange tippen → „Einsetzen“ → senden.<br><b>Dann passiert:</b> Claude bekommt alle Bohlen, Pakete und das Ergebnis als Text und rechnet nach.</p>
+    <div class="reihe"><button class="knopf voll" data-claude>Für Claude kopieren</button><span class="mini" data-claude-status></span></div>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-claude]"); if (!b) return;
+  const box = b.closest(".claudebox"), st = box.querySelector("[data-claude-status]");
+  const text = claudeText();
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Kopieren nicht verfügbar");
+    st.textContent = "Wird kopiert …";
+    const zeit = new Promise((_, nein) => setTimeout(() => nein(new Error("Zeit abgelaufen")), 2000));
+    await Promise.race([navigator.clipboard.writeText(text), zeit]);   // hängt das Kopieren, nach 2 s Text zum Markieren zeigen
+    st.textContent = "Kopiert ✓ – jetzt im Chat einfügen";
+    const alt = box.querySelector("textarea"); if (alt) alt.remove();
+  } catch (err) {
+    // Rückfall: Text zum Markieren zeigen (z. B. wenn der Browser das Kopieren verbietet)
+    st.textContent = "Automatisch kopieren ging nicht. Text unten lange antippen → „Alles auswählen“ → „Kopieren“.";
+    let ta = box.querySelector("textarea");
+    if (!ta) { ta = document.createElement("textarea"); ta.readOnly = true; box.appendChild(ta); }
+    ta.value = text; ta.focus(); ta.select();
+  }
+});
+$("#export").onclick = async () => {
+  const name = "Holzkauf_Sicherung_" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".json";
+  const blob = new Blob([JSON.stringify({ art: "holzkauf_nussbaum", version: 1, bohlen: Z.bohlen, pakete: Z.pakete, einst: Z.einst }, null, 1)], { type: "application/json" });
+  const datei = new File([blob], name, { type: "application/json" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [datei] })) { await navigator.share({ files: [datei], title: name }); return; }
+  } catch (err) { if (err.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+};
+$("#import-k").onclick = () => $("#import").click();
+$("#import").onchange = async e => {
+  const d = e.target.files[0]; if (!d) return;
+  try {
+    const o = JSON.parse(await d.text());
+    if (o.art !== "holzkauf_nussbaum") throw new Error("keine Holzkauf-Sicherung");
+    if (!stimmt(o)) throw new Error("Sicherung ist beschädigt, nichts übernommen");
+    Z.speicherKaputt = false;
+    const alt = { bohlen: Z.bohlen, pakete: Z.pakete, einst: Object.assign({}, Z.einst) };
+    Z.bohlen = o.bohlen || []; Z.pakete = o.pakete || []; Z.einst = Object.assign({}, Z.einst, o.einst || {});
+    speichern(); zeigeAlles(); zeigeMehr();
+    undo("Sicherung geladen", () => Object.assign(Z, alt));
+  } catch (err) { clearTimeout(speicherTimer); melde(false, "Sicherung nicht lesbar: " + err.message); }
+  e.target.value = "";
+};
+$("#alles-weg").onclick = () => {
+  const alt = { bohlen: Z.bohlen, pakete: Z.pakete };
+  Z.bohlen = []; Z.pakete = []; Z.speicherKaputt = false; speichern(); zeigeAlles();
+  undo("Alle Bohlen und Pakete gelöscht", () => Object.assign(Z, alt));
+};
+
+function sofortSpeichern() {
+  clearTimeout(speicherTimer);
+  if (Z.speicherKaputt || Z.nurAnsicht) return;
+  try { localStorage.setItem(SCHLUESSEL, JSON.stringify({ bohlen: Z.bohlen, pakete: Z.pakete, einst: Z.einst, haken: Z.haken })); }
+  catch (e) { melde(false, "NICHT gespeichert (" + e.name + ")! Bitte Sicherung speichern."); }
+}
+addEventListener("pagehide", sofortSpeichern);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sofortSpeichern(); });
+$("#zurueck").onclick = () => {
+  sofortSpeichern();
+  if (history.length > 1) history.back(); else location.href = "../Stueckliste_App_Meisterstueck_KI.html";
+};
+$("#thema").onclick = () => {
+  const n = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", n);
+  try { localStorage.setItem("stkThema", n); } catch (e) { melde(false, "Hell/Dunkel nicht gespeichert (" + e.name + ")"); }
+  $("#thema").textContent = n === "dark" ? "Hell" : "Dunkel";
+};
+$("#thema").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Hell" : "Dunkel";
+if (VORGABE) {
+  // PDF vom PC (zuschnitt_pdf.py): Henriks kopierte Werte, nichts speichern, nur den Plan zeigen
+  Z.nurAnsicht = true;
+  Z.bohlen = (VORGABE.bohlen || []).map((b, i) => Object.assign({ id: "v" + i }, b));
+  Z.pakete = (VORGABE.pakete || []).map((p, i) => Object.assign({ id: "p" + i }, p));
+  Z.einst = Object.assign({ saege: DATEN.saege, fzug: 0, ende: 50 }, VORGABE.einst || {});
+  Z.planDoppelt = !!VORGABE.doppelt;
+  document.documentElement.setAttribute("data-theme", "light");
+  document.body.classList.add("druckplan");
+  melde(true, "Ansicht für das PDF – nichts wird gespeichert");
+  zeigeBedarf(); zeigeMehr(); zeigeAlles();
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("an", s.id === "s-zuschnitt"));
+  zeigeZuschnitt(true);
+} else {
+  laden();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  zeigeBedarf(); zeigeMehr(); zeigeAlles();
+}
+</script>
+</body>
+</html>
